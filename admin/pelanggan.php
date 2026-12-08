@@ -1,3 +1,21 @@
+<?php
+session_start();
+
+// halaman ini hanya untuk admin
+if (!isset($_SESSION['admin'])) {
+    header("Location: login.php");
+    exit;
+}
+
+$koneksi = include "../config/database.php";
+
+$hasil = false;
+
+if ($koneksi) {
+    $hasil = mysqli_query($koneksi, "SELECT nama, email, whatsapp, created_at FROM customers ORDER BY id DESC");
+}
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -39,30 +57,43 @@
 
 <br><br>
 
+<?php if (!$koneksi): ?>
+    <p>Database tidak dapat dihubungi. Pastikan MySQL di XAMPP sudah aktif.</p>
+<?php endif; ?>
+
 <table>
     <tr>
         <th>No</th>
         <th>Nama</th>
-        <th>Nomor Telepon</th>
+        <th>Email</th>
+        <th>Nomor WhatsApp</th>
+        <th>Tanggal Daftar</th>
     </tr>
 
-    <tr>
-        <td>1</td>
-        <td>Sarah</td>
-        <td>081234567890</td>
-    </tr>
+    <?php
+    $no = 1;
 
+    if ($hasil) {
+        while ($row = mysqli_fetch_assoc($hasil)) {
+    ?>
     <tr>
-        <td>2</td>
-        <td>Putri</td>
-        <td>082345678901</td>
+        <td><?php echo $no; ?></td>
+        <td><?php echo htmlspecialchars($row['nama']); ?></td>
+        <td><?php echo htmlspecialchars($row['email']); ?></td>
+        <td><?php echo htmlspecialchars($row['whatsapp']); ?></td>
+        <td><?php echo date("d-m-Y H:i", strtotime($row['created_at'])); ?></td>
     </tr>
+    <?php
+            $no++;
+        }
+    }
 
+    if ($no == 1) {
+    ?>
     <tr>
-        <td>3</td>
-        <td>Nadia</td>
-        <td>083456789012</td>
+        <td colspan="5" style="text-align:center;">Belum ada pelanggan terdaftar.</td>
     </tr>
+    <?php } ?>
 </table>
 
 </body>

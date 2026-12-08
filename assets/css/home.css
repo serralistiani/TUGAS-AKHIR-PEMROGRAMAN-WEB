@@ -151,6 +151,12 @@ a {
     padding-bottom: 11px;
 }
 
+.booking-user {
+    color: #70434d;
+    font-size: 13px;
+    font-weight: 500;
+}
+
 main {
     position: relative;
     z-index: 1;
