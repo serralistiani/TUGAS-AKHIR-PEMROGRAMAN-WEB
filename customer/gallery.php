@@ -1,5 +1,14 @@
 
 <?php
+session_start();
+
+if (!isset($_SESSION["customer_id"])) {
+    header("Location: login.php");
+    exit;
+}
+
+$nama = $_SESSION["customer_name"] ?? "Customer";
+
 $gallery = [
     // NAIL ART
     ["file" => "nail-art/nailart-01.jpg", "category" => "nail-art", "title" => "Chocolate Gold"],
@@ -40,7 +49,11 @@ $gallery = [
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>Gallery | Nailé Beauty Studio</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
 
     <style>
         * {
@@ -50,175 +63,234 @@ $gallery = [
         }
 
         body {
-            font-family: Arial, sans-serif;
-            background: linear-gradient(135deg, #fff2f4, #f9e1e7);
-            color: #794650;
+            font-family: 'Poppins', sans-serif;
+            color: #70434d;
+            background: #fbe7eb;
+            min-height: 100vh;
         }
 
-       
-/* =========================
-   NAVBAR GALLERY - NAILE
-========================= */
+        /* BACKGROUND */
 
-.gallery-navbar {
-    width: 100%;
-    min-height: 90px;
-    padding: 0 6%;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    background: #F9E3E8;
-    box-shadow: 0 2px 15px rgba(100, 60, 60, 0.08);
-}
+        .gallery-page {
+            width: 100%;
+            min-height: 100vh;
+            padding: 18px;
+            background:
+                radial-gradient(circle at 15% 35%, #fff7f8 0, transparent 30%),
+                radial-gradient(circle at 85% 65%, #f7cbd5 0, transparent 35%),
+                linear-gradient(135deg, #fff3f5, #f7d5dd, #fff0f2);
+            position: relative;
+            overflow: hidden;
+        }
 
-/* LOGO */
-.gallery-logo {
-    text-decoration: none;
-    color: #70404D;
-    font-family: 'Playfair Display', Georgia, serif;
-    font-size: 30px;
-    font-weight: 700;
-    line-height: 1;
-}
-
-.gallery-logo span {
-    color: #C8758C;
-}
-
-.gallery-logo small {
-    display: block;
-    margin-top: 7px;
-    color: #80666B;
-    font-family: 'DM Sans', Arial, sans-serif;
-    font-size: 9px;
-    letter-spacing: 3px;
-    text-align: center;
-}
-
-/* MENU */
-.gallery-nav {
-    display: flex;
-    align-items: center;
-    gap: 36px;
-}
-
-.gallery-nav a {
-    text-decoration: none;
-    color: #70404D;
-    font-family: 'DM Sans', Arial, sans-serif;
-    font-size: 16px;
-    font-weight: 500;
-    padding: 9px 0;
-    transition: 0.3s;
-}
-
-.gallery-nav a:hover,
-.gallery-nav a.active {
-    color: #C65F7D;
-    border-bottom: 2px solid #C8758C;
-}
-
-/* BOOKING BUTTON */
-.gallery-book-btn {
-    text-decoration: none;
-    background: #C8758C;
-    color: white;
-    padding: 11px 23px;
-    border-radius: 30px;
-    font-family: 'DM Sans', Arial, sans-serif;
-    font-size: 14px;
-    font-weight: 600;
-    transition: 0.3s;
-}
-
-.gallery-book-btn:hover {
-    background: #C65F7D;
-}
-
-/* RESPONSIVE */
-@media (max-width: 850px) {
-    .gallery-navbar {
-        padding: 15px 5%;
-        flex-wrap: wrap;
-        gap: 15px;
-    }
-
-    .gallery-nav {
-        gap: 18px;
-        flex-wrap: wrap;
-    }
-}
-
-
-        /* GALLERY HEADER */
         .gallery-container {
-            max-width: 1450px;
+            max-width: 1250px;
             margin: auto;
-            padding: 55px 5% 70px;
+            background: rgba(255, 245, 247, 0.82);
+            border: 1px solid #f4d2da;
+            border-radius: 22px;
+            box-shadow: 0 8px 25px rgba(158, 91, 108, 0.15);
+            position: relative;
+            overflow: hidden;
         }
+
+        /* DEKORASI */
+
+        .wave {
+            position: absolute;
+            width: 120%;
+            height: 150px;
+            left: -10%;
+            border-radius: 50%;
+            background: rgba(244, 190, 204, 0.25);
+            pointer-events: none;
+        }
+
+        .wave-top {
+            top: 80px;
+            transform: rotate(-4deg);
+        }
+
+        .wave-bottom {
+            bottom: -90px;
+            background: rgba(238, 174, 190, 0.3);
+            transform: rotate(-5deg);
+        }
+
+        .decoration {
+            position: absolute;
+            font-size: 35px;
+            color: #d58c9f;
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        .bow-one {
+            top: 115px;
+            right: 65px;
+            font-size: 65px;
+        }
+
+        .sparkle-one {
+            top: 125px;
+            left: 23%;
+        }
+
+        .sparkle-two {
+            top: 135px;
+            right: 30%;
+        }
+
+        /* NAVBAR */
+
+        .gallery-navbar {
+            min-height: 95px;
+            padding: 15px 5%;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            background: rgba(255, 247, 248, 0.8);
+            position: relative;
+            z-index: 2;
+        }
+
+        .gallery-logo {
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 27px;
+            line-height: 1.1;
+            color: #784451;
+            text-decoration: none;
+        }
+
+        .gallery-menu {
+            display: flex;
+            align-items: center;
+            gap: 28px;
+        }
+
+        .gallery-menu a {
+            text-decoration: none;
+            color: #70434d;
+            font-size: 13px;
+            transition: 0.3s;
+        }
+
+        .gallery-menu a:hover,
+        .gallery-menu a.active {
+            color: #c46d83;
+            border-bottom: 2px solid #c46d83;
+            padding-bottom: 6px;
+        }
+
+        .logout-button {
+            background: #c9788d;
+            color: white !important;
+            padding: 11px 23px;
+            border-radius: 30px;
+        }
+
+        .logout-button:hover {
+            background: #ad5e75;
+        }
+
+        /* HEADER */
 
         .gallery-heading {
             text-align: center;
-            margin-bottom: 32px;
+            padding: 35px 15px 25px;
+            position: relative;
+            z-index: 1;
         }
 
         .gallery-heading h1 {
-            font-family: Georgia, serif;
-            font-size: 46px;
+            font-family: 'Playfair Display', serif;
             font-style: italic;
-            font-weight: normal;
-            color: #804653;
-            margin-bottom: 12px;
+            font-size: 42px;
+            color: #75434d;
+            margin-bottom: 8px;
         }
 
         .gallery-heading p {
-            font-family: Georgia, serif;
-            font-size: 18px;
-            font-style: italic;
-            color: #a96578;
+            font-size: 13px;
+            color: #94616c;
         }
 
-        /* FILTER BUTTON */
+        .welcome {
+            margin-top: 12px;
+            font-size: 12px;
+            color: #c46d83;
+        }
+
+        /* GALLERY CONTENT */
+
+        .gallery-content {
+            padding: 20px 5% 65px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .section-title {
+            text-align: center;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 27px;
+            color: #75434d;
+            margin-bottom: 10px;
+        }
+
+        .section-description {
+            text-align: center;
+            font-size: 12px;
+            color: #94616c;
+            margin-bottom: 28px;
+        }
+
+        /* FILTER */
+
         .gallery-filter {
             display: flex;
             justify-content: center;
             flex-wrap: wrap;
             gap: 12px;
-            margin-bottom: 35px;
+            margin-bottom: 32px;
         }
 
         .filter-btn {
-            border: 1px solid #dba2b0;
-            background: #fff8fa;
+            border: 1px solid #e8bdc8;
+            background: rgba(255, 255, 255, 0.7);
             color: #94596a;
-            padding: 10px 23px;
-            border-radius: 25px;
+            padding: 10px 22px;
+            border-radius: 30px;
             cursor: pointer;
-            font-size: 14px;
+            font-family: inherit;
+            font-size: 12px;
             transition: 0.3s;
         }
 
         .filter-btn:hover,
         .filter-btn.active {
-            background: #c8798d;
+            background: #c9788d;
             color: white;
-            border-color: #c8798d;
+            border-color: #c9788d;
         }
 
-        /* GALLERY GRID */
+        /* PHOTO GRID */
+
         .gallery-grid {
             display: grid;
             grid-template-columns: repeat(4, 1fr);
-            gap: 17px;
+            gap: 18px;
         }
 
         .gallery-item {
             position: relative;
             overflow: hidden;
-            border-radius: 17px;
+            border-radius: 18px;
             background: #f8dfe5;
             aspect-ratio: 1 / 1;
-            box-shadow: 0 5px 15px rgba(125, 70, 85, 0.08);
+            border: 1px solid #f1d4db;
+            box-shadow: 0 5px 15px rgba(125, 70, 85, 0.10);
         }
 
         .gallery-item img {
@@ -238,10 +310,10 @@ $gallery = [
             inset: 0;
             display: flex;
             align-items: end;
-            padding: 18px;
+            padding: 17px;
             background: linear-gradient(
                 transparent 45%,
-                rgba(75, 35, 45, 0.55)
+                rgba(75, 35, 45, 0.60)
             );
             opacity: 0;
             transition: 0.3s;
@@ -253,8 +325,9 @@ $gallery = [
 
         .gallery-overlay h3 {
             color: white;
-            font-family: Georgia, serif;
-            font-size: 18px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-size: 17px;
             font-weight: normal;
         }
 
@@ -263,19 +336,21 @@ $gallery = [
         }
 
         /* VIEW MORE */
+
         .gallery-more {
             display: flex;
             justify-content: center;
-            margin-top: 38px;
+            margin-top: 35px;
         }
 
         .view-more-btn {
             border: none;
-            background: #c8798d;
+            background: #c9788d;
             color: white;
-            padding: 13px 38px;
+            padding: 13px 35px;
             border-radius: 30px;
-            font-size: 15px;
+            font-family: inherit;
+            font-size: 12px;
             cursor: pointer;
             transition: 0.3s;
         }
@@ -290,58 +365,73 @@ $gallery = [
         }
 
         /* FOOTER */
+
         .gallery-footer {
+            position: relative;
+            z-index: 1;
             text-align: center;
-            padding: 35px 20px;
-            background: #f9dce3;
+            padding: 30px 20px;
+            background: rgba(255, 247, 248, 0.75);
             color: #87505d;
         }
 
         .gallery-footer h2 {
-            font-family: Georgia, serif;
+            font-family: 'Playfair Display', serif;
             font-style: italic;
+            font-size: 25px;
             margin-bottom: 10px;
+        }
+
+        .gallery-footer p {
+            font-size: 12px;
         }
 
         .gallery-footer a {
             display: inline-block;
             margin-top: 17px;
             text-decoration: none;
-            background: #c8798d;
+            background: #c9788d;
             color: white;
             padding: 12px 28px;
             border-radius: 30px;
+            font-size: 12px;
+            transition: 0.3s;
+        }
+
+        .gallery-footer a:hover {
+            background: #ad5e75;
         }
 
         /* RESPONSIVE */
-        @media (max-width: 950px) {
-            .gallery-nav {
-                gap: 18px;
-            }
 
+        @media (max-width: 950px) {
             .gallery-grid {
                 grid-template-columns: repeat(3, 1fr);
+            }
+
+            .gallery-menu {
+                gap: 16px;
             }
         }
 
         @media (max-width: 650px) {
             .gallery-navbar {
                 flex-direction: column;
-                gap: 17px;
-            }
-
-            .gallery-nav {
-                justify-content: center;
-                flex-wrap: wrap;
                 gap: 15px;
             }
 
-            .gallery-nav a {
-                font-size: 13px;
+            .gallery-menu {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 12px;
+            }
+
+            .gallery-menu a {
+                font-size: 11px;
             }
 
             .gallery-heading h1 {
-                font-size: 36px;
+                font-size: 30px;
             }
 
             .gallery-grid {
@@ -349,8 +439,16 @@ $gallery = [
                 gap: 10px;
             }
 
-            .gallery-container {
-                padding: 40px 4%;
+            .gallery-content {
+                padding: 20px 4% 45px;
+            }
+
+            .gallery-item {
+                border-radius: 13px;
+            }
+
+            .bow-one {
+                display: none;
             }
         }
     </style>
@@ -358,134 +456,217 @@ $gallery = [
 
 <body>
 
-    <!-- NAVBAR -->
-    <header class="gallery-navbar">
+<div class="gallery-page">
 
-        <a href="../index.php" class="gallery-logo">
-            Nailé<span>.</span>
-            <small>BEAUTY STUDIO</small>
-        </a>
+    <div class="gallery-container">
 
-        <nav class="gallery-nav">
-            <a href="../index.php">Home</a>
-            <a href="services.php">Services</a>
-            <a href="gallery.php" class="active">Gallery</a>
-            <a href="booking.php">Booking</a>
-            <a href="about.php">About</a>
+        <div class="wave wave-top"></div>
+        <div class="wave wave-bottom"></div>
+
+        <div class="decoration bow-one">🎀</div>
+        <div class="decoration sparkle-one">✧</div>
+        <div class="decoration sparkle-two">✧</div>
+
+        <!-- NAVBAR -->
+
+        <nav class="gallery-navbar">
+
+            <a href="dashboard.php" class="gallery-logo">
+                🎀 Nailé<br>Beauty Studio
+            </a>
+
+            <div class="gallery-menu">
+                <a href="dashboard.php">Home</a>
+                <a href="services.php">Services</a>
+                <a href="gallery.php" class="active">Gallery</a>
+                <a href="booking.php">Booking</a>
+                <a href="about.php">About</a>
+                <a href="logout.php" class="logout-button">Logout</a>
+            </div>
+
         </nav>
 
-        <a href="booking.php" class="gallery-book-btn">Book Now</a>
+        <!-- HEADER -->
 
-    </header>
+        <section class="gallery-heading">
 
-    <!-- GALLERY -->
-    <main class="gallery-container">
-
-        <div class="gallery-heading">
             <h1>Our Gallery</h1>
-            <p>Get inspired by our latest creations ♡</p>
-        </div>
 
-        <!-- FILTER -->
-        <div class="gallery-filter">
-            <button class="filter-btn active" data-filter="all">All</button>
-            <button class="filter-btn" data-filter="nail-art">Nail Art</button>
-            <button class="filter-btn" data-filter="manicure">Manicure</button>
-            <button class="filter-btn" data-filter="pedicure">Pedicure</button>
-            <button class="filter-btn" data-filter="eyelash">Eyelash</button>
-        </div>
+            <p>
+                Get inspired by our latest beauty creations ♡
+            </p>
 
-        <!-- PHOTO GRID -->
-        <div class="gallery-grid" id="galleryGrid">
+            <div class="welcome">
+                Welcome back, <?php echo htmlspecialchars($nama); ?> ♡
+            </div>
 
-            <?php foreach ($gallery as $index => $item): ?>
+        </section>
 
-                <div class="gallery-item"
-                     data-category="<?= htmlspecialchars($item['category']) ?>"
-                     data-index="<?= $index ?>">
+        <!-- GALLERY -->
 
-                    <img
-                        src="../assets/images/gallery/<?= htmlspecialchars($item['file']) ?>"
-                        alt="<?= htmlspecialchars($item['title']) ?>"
-                        loading="lazy"
-                    >
+        <section class="gallery-content">
 
-                    <div class="gallery-overlay">
-                        <h3><?= htmlspecialchars($item['title']) ?></h3>
+            <h2 class="section-title">Our Beauty Collection</h2>
+
+            <p class="section-description">
+                Explore our beautiful creations and find your favorite style.
+            </p>
+
+            <!-- FILTER -->
+
+            <div class="gallery-filter">
+
+                <button class="filter-btn active" data-filter="all">
+                    All
+                </button>
+
+                <button class="filter-btn" data-filter="nail-art">
+                    Nail Art
+                </button>
+
+                <button class="filter-btn" data-filter="manicure">
+                    Manicure
+                </button>
+
+                <button class="filter-btn" data-filter="pedicure">
+                    Pedicure
+                </button>
+
+                <button class="filter-btn" data-filter="eyelash">
+                    Eyelash
+                </button>
+
+            </div>
+
+            <!-- PHOTO GRID -->
+
+            <div class="gallery-grid" id="galleryGrid">
+
+                <?php foreach ($gallery as $index => $item): ?>
+
+                    <div class="gallery-item"
+                         data-category="<?= htmlspecialchars($item['category']) ?>"
+                         data-index="<?= $index ?>">
+
+                        <img
+                            src="../assets/images/gallery/<?= htmlspecialchars($item['file']) ?>"
+                            alt="<?= htmlspecialchars($item['title']) ?>"
+                            loading="lazy"
+                        >
+
+                        <div class="gallery-overlay">
+                            <h3><?= htmlspecialchars($item['title']) ?></h3>
+                        </div>
+
                     </div>
 
-                </div>
+                <?php endforeach; ?>
 
-            <?php endforeach; ?>
+            </div>
 
-        </div>
+            <!-- VIEW MORE -->
 
-        <!-- VIEW MORE -->
-        <div class="gallery-more">
-            <button class="view-more-btn" id="viewMoreBtn">
-                View More →
-            </button>
-        </div>
+            <div class="gallery-more">
+                <button class="view-more-btn" id="viewMoreBtn">
+                    View More →
+                </button>
+            </div>
 
-    </main>
+        </section>
 
-    <!-- FOOTER -->
-    <footer class="gallery-footer">
-        <h2>Love What You See? ♡</h2>
-        <p>Let's create your own beautiful look with Nailé Beauty Studio.</p>
-        <a href="booking.php">Book Your Appointment</a>
-    </footer>
+        <!-- FOOTER -->
 
-    <script>
-        const filterButtons = document.querySelectorAll(".filter-btn");
-        const galleryItems = document.querySelectorAll(".gallery-item");
-        const viewMoreBtn = document.getElementById("viewMoreBtn");
+        <footer class="gallery-footer">
 
-        let activeFilter = "all";
-        let visibleLimit = 8;
+            <h2>Love What You See? ♡</h2>
 
-        function updateGallery() {
-            const filteredItems = Array.from(galleryItems).filter(item => {
-                return activeFilter === "all" ||
-                    item.dataset.category === activeFilter;
-            });
+            <p>
+                Let's create your own beautiful look with Nailé Beauty Studio.
+            </p>
 
-            galleryItems.forEach(item => {
-                item.classList.add("hidden");
-            });
+            <a href="booking.php">
+                Book Your Appointment
+            </a>
 
-            filteredItems.forEach((item, index) => {
-                if (index < visibleLimit) {
-                    item.classList.remove("hidden");
-                }
-            });
+        </footer>
 
-            if (filteredItems.length > visibleLimit) {
-                viewMoreBtn.classList.remove("hide");
-            } else {
-                viewMoreBtn.classList.add("hide");
+    </div>
+
+</div>
+
+<script>
+
+    // FILTER GALLERY
+
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const galleryItems = document.querySelectorAll(".gallery-item");
+    const viewMoreBtn = document.getElementById("viewMoreBtn");
+
+    let activeFilter = "all";
+    let visibleLimit = 8;
+
+    function updateGallery() {
+
+        const filteredItems = Array.from(galleryItems).filter(item => {
+            return activeFilter === "all" ||
+                item.dataset.category === activeFilter;
+        });
+
+        galleryItems.forEach(item => {
+            item.classList.add("hidden");
+        });
+
+        filteredItems.forEach((item, index) => {
+
+            if (index < visibleLimit) {
+                item.classList.remove("hidden");
             }
+
+        });
+
+        if (filteredItems.length > visibleLimit) {
+            viewMoreBtn.classList.remove("hide");
+        } else {
+            viewMoreBtn.classList.add("hide");
         }
 
-        filterButtons.forEach(button => {
-            button.addEventListener("click", () => {
-                filterButtons.forEach(btn => btn.classList.remove("active"));
+    }
 
-                button.classList.add("active");
-                activeFilter = button.dataset.filter;
-                visibleLimit = 8;
+    // FILTER BUTTON
 
-                updateGallery();
+    filterButtons.forEach(button => {
+
+        button.addEventListener("click", () => {
+
+            filterButtons.forEach(btn => {
+                btn.classList.remove("active");
             });
+
+            button.classList.add("active");
+
+            activeFilter = button.dataset.filter;
+
+            visibleLimit = 8;
+
+            updateGallery();
+
         });
 
-        viewMoreBtn.addEventListener("click", () => {
-            visibleLimit += 8;
-            updateGallery();
-        });
+    });
+
+    // VIEW MORE
+
+    viewMoreBtn.addEventListener("click", () => {
+
+        visibleLimit += 8;
 
         updateGallery();
-    </script>
+
+    });
+
+    updateGallery();
+
+</script>
 
 </body>
 </html>

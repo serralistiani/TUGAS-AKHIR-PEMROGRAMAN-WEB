@@ -428,7 +428,7 @@
 
                 <a href="about.php" class="active">About</a>
 
-                <a href="booking.php" class="booking-now">Book Now</a>
+                <a href="logout.php" class="booking-now">Logout</a>
 
             </div>
 

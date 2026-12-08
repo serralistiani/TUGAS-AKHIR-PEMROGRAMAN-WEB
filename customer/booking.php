@@ -477,7 +477,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                 <a href="booking.php" class="active">Booking</a>
                 <a href="about.php">About</a>
                 <a href="#" aria-label="Search">⌕</a>
-                <a href="booking.php" class="booking-now">Book Now</a>
+                <a href="logout.php" class="booking-now">Logout</a>
             </div>
 
         </nav>
