@@ -1,228 +1,254 @@
+
+<?php
+session_start();
+
+// Jika sudah login sebagai Admin
+if (isset($_SESSION['admin']) && $_SESSION['admin'] === true) {
+    header("Location: admin/dashboard.php");
+    exit;
+}
+
+// Jika sudah login sebagai Customer
+if (isset($_SESSION['customer_id'])) {
+    header("Location: customer/dashboard.php");
+    exit;
+}
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-    <title>Nailé Beauty Studio</title>
+    <title>Welcome | Nailé Beauty Studio</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
-    <!-- Home memakai gaya yang sama dengan halaman Booking (berdiri sendiri, tanpa style.css) -->
-    <link rel="stylesheet" href="assets/css/home.css?v=5">
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 25px;
+            font-family: 'DM Sans', sans-serif;
+            background: linear-gradient(135deg, #F8E6E9, #FFF9F6);
+            color: #493B3B;
+        }
+
+        .login-container {
+            width: 100%;
+            max-width: 850px;
+            min-height: 470px;
+            display: flex;
+            overflow: hidden;
+            background: #FFF9F6;
+            border-radius: 22px;
+            box-shadow: 0 12px 40px rgba(120, 75, 85, 0.13);
+        }
+
+        .login-left {
+            width: 42%;
+            background: linear-gradient(145deg, #D99BA9, #B87586);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 35px;
+            color: white;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 48px;
+            margin-bottom: 5px;
+        }
+
+        .logo-subtitle {
+            font-size: 10px;
+            letter-spacing: 4px;
+        }
+
+        .left-description {
+            margin-top: 30px;
+            font-size: 13px;
+            line-height: 1.8;
+            opacity: 0.95;
+        }
+
+        .login-right {
+            flex: 1;
+            padding: 65px 55px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .login-right h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            margin-bottom: 10px;
+            text-align: center;
+        }
+
+        .description {
+            font-size: 12px;
+            color: #92777D;
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .login-option {
+            display: block;
+            width: 100%;
+            padding: 15px 20px;
+            margin-bottom: 17px;
+            border: 1px solid #EAD6DA;
+            border-radius: 12px;
+            text-decoration: none;
+            color: #654B52;
+            background: white;
+            transition: 0.25s ease;
+        }
+
+        .login-option:hover {
+            background: #F8E6E9;
+            border-color: #D99BA9;
+            transform: translateY(-3px);
+        }
+
+        .option-title {
+            font-size: 14px;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        .option-description {
+            font-size: 11px;
+            color: #92777D;
+        }
+
+        .register-link {
+            text-align: center;
+            margin-top: 12px;
+            font-size: 12px;
+            color: #92777D;
+        }
+
+        .register-link a {
+            color: #B87586;
+            font-weight: 700;
+            text-decoration: none;
+        }
+
+        .register-link a:hover {
+            text-decoration: underline;
+        }
+
+        @media (max-width: 650px) {
+            .login-container {
+                flex-direction: column;
+            }
+
+            .login-left {
+                width: 100%;
+                min-height: 190px;
+            }
+
+            .logo {
+                font-size: 38px;
+            }
+
+            .left-description {
+                margin-top: 15px;
+            }
+
+            .login-right {
+                padding: 40px 25px;
+            }
+        }
+    </style>
 </head>
 
 <body>
 
-<div class="home-page">
+    <div class="login-container">
 
-    <div class="booking-container">
+        <!-- PANEL KIRI -->
+        <div class="login-left">
 
-        <div class="wave wave-top"></div>
-        <div class="wave wave-mid"></div>
-        <div class="wave wave-bottom"></div>
+            <div class="logo">Nailé.</div>
 
-        <div class="decoration sparkle-one">✧</div>
-        <div class="decoration sparkle-two">✧</div>
-
-        <!-- NAVBAR -->
-
-        <nav class="booking-navbar">
-
-            <a href="index.php" class="booking-logo">
-                🎀 Nailé<br>Beauty Studio
-            </a>
-
-            <div class="booking-menu">
-                <a href="index.php" class="active">Home</a>
-                <a href="customer/services.php">Services</a>
-                <a href="customer/gallery.php">Gallery</a>
-                <a href="customer/booking.php">Booking</a>
-                <a href="customer/about.php">About</a>
-                <a href="customer/login.php">Login</a>
-                <a href="customer/register.php" class="booking-now">Register</a>
+            <div class="logo-subtitle">
+                BEAUTY STUDIO
             </div>
 
-        </nav>
+            <p class="left-description">
+                Beauty begins with confidence.<br>
+                Welcome to Nailé Beauty Studio.
+            </p>
 
-        <main>
+        </div>
 
-            <!-- HOME / HERO -->
 
-            <section class="naile-hero" id="home">
+        <!-- PANEL KANAN -->
+        <div class="login-right">
 
-                <div class="naile-hero-content">
+            <h2>Welcome to Nailé!</h2>
 
-                    <svg class="hero-outline-heart" viewBox="0 0 24 24" aria-hidden="true">
-                        <path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/>
-                    </svg>
+            <p class="description">
+                Silakan pilih jenis akun untuk melanjutkan.
+            </p>
 
-                    <h1>Let Your Beauty<br>Shine Brighter <span class="hero-sparkle">✦</span></h1>
 
-                    <p>Nail Art • Manicure • Pedicure • Eyelash</p>
+            <!-- LOGIN CUSTOMER -->
+            <a href="customer/login.php" class="login-option">
 
-                    <div class="naile-hero-buttons">
-                        <a href="customer/booking.php" class="naile-button-primary">Book Now →</a>
-                    </div>
-
+                <div class="option-title">
+                    Login as Customer
                 </div>
 
-                <div class="naile-hero-photo" role="img"
-                     aria-label="Nail art pink dengan hiasan pita"></div>
-
-                <button type="button" class="hero-arrow hero-arrow-left" aria-label="Sebelumnya">←</button>
-                <button type="button" class="hero-arrow hero-arrow-right" aria-label="Berikutnya">→</button>
-
-            </section>
-
-            <!-- KEUNGGULAN -->
-
-            <section class="home-features">
-
-                <div class="feature-item">
-                    <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20M9 3l3 6 3-6M12 21L8 9M12 21l4-12"/></svg>
-                    <span>Premium Quality</span>
+                <div class="option-description">
+                    Masuk untuk melakukan booking dan menikmati layanan Nailé.
                 </div>
 
-                <div class="feature-item">
-                    <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 018-2.8A4.5 4.5 0 0120 10c0 5.8-8 11-8 11z"/></svg>
-                    <span>Professional Staff</span>
+            </a>
+
+
+            <!-- LOGIN ADMIN -->
+            <a href="admin/login.php" class="login-option">
+
+                <div class="option-title">
+                    Login as Admin
                 </div>
 
-                <div class="feature-item">
-                    <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="2.2"/><ellipse cx="12" cy="6" rx="2.6" ry="3.6"/><ellipse cx="12" cy="6" rx="2.6" ry="3.6" transform="rotate(72 12 12)"/><ellipse cx="12" cy="6" rx="2.6" ry="3.6" transform="rotate(144 12 12)"/><ellipse cx="12" cy="6" rx="2.6" ry="3.6" transform="rotate(216 12 12)"/><ellipse cx="12" cy="6" rx="2.6" ry="3.6" transform="rotate(288 12 12)"/></svg>
-                    <span>Relaxing Studio</span>
+                <div class="option-description">
+                    Masuk untuk mengelola layanan, booking, dan data pelanggan.
                 </div>
 
-                <div class="feature-item">
-                    <svg class="feature-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.5 9-8 11-4.5-2-8-6-8-11V5z"/><path d="M8.5 12l2.5 2.5L16 9.5"/></svg>
-                    <span>Safe &amp; Hygienic</span>
-                </div>
+            </a>
 
-            </section>
 
-            <!-- SERVICES -->
+            <!-- REGISTER CUSTOMER -->
+            <p class="register-link">
+                Belum memiliki akun Customer?
+                <a href="customer/register.php">Register di sini</a>
+            </p>
 
-            <section class="naile-services" id="services">
-
-                <div class="naile-section-heading">
-                    <h2>Our Beauty Services</h2>
-                    <p>Pilih perawatan kecantikan sesuai kebutuhanmu ♡</p>
-                </div>
-
-                <div class="naile-service-grid">
-
-                    <article class="naile-service-card">
-                        <img src="assets/images/02-nail-art.jpg" alt="Nail Art">
-                        <div class="naile-service-info">
-                            <div>
-                                <h3>Nail Art</h3>
-                                <p>Hiasan kuku dengan berbagai desain menarik.</p>
-                            </div>
-                            <a href="customer/booking.php" class="naile-service-arrow" aria-label="Booking Nail Art">→</a>
-                        </div>
-                    </article>
-
-                    <article class="naile-service-card">
-                        <img src="assets/images/03-manicure.jpg" alt="Manicure">
-                        <div class="naile-service-info">
-                            <div>
-                                <h3>Manicure</h3>
-                                <p>Perawatan kuku tangan agar sehat dan rapi.</p>
-                            </div>
-                            <a href="customer/booking.php" class="naile-service-arrow" aria-label="Booking Manicure">→</a>
-                        </div>
-                    </article>
-
-                    <article class="naile-service-card">
-                        <img src="assets/images/04-pedicure.jpg" alt="Pedicure">
-                        <div class="naile-service-info">
-                            <div>
-                                <h3>Pedicure</h3>
-                                <p>Perawatan kuku kaki untuk kebersihan dan kenyamanan.</p>
-                            </div>
-                            <a href="customer/booking.php" class="naile-service-arrow" aria-label="Booking Pedicure">→</a>
-                        </div>
-                    </article>
-
-                    <article class="naile-service-card">
-                        <img src="assets/images/05-eyelash.jpg" alt="Eyelash">
-                        <div class="naile-service-info">
-                            <div>
-                                <h3>Eyelash</h3>
-                                <p>Perawatan dan pemasangan extension bulu mata.</p>
-                            </div>
-                            <a href="customer/booking.php" class="naile-service-arrow" aria-label="Booking Eyelash">→</a>
-                        </div>
-                    </article>
-
-                </div>
-
-            </section>
-
-            <!-- GALLERY -->
-
-            <section class="naile-services" id="gallery">
-
-                <div class="naile-section-heading">
-                    <h2>Our Gallery</h2>
-                    <p>Inspirasi kecantikan dari Nailé Beauty Studio ♡</p>
-                </div>
-
-                <div class="naile-service-grid">
-                    <article class="naile-service-card">
-                        <img src="assets/images/02-nail-art.jpg" alt="Nail Art Gallery">
-                    </article>
-                    <article class="naile-service-card">
-                        <img src="assets/images/03-manicure.jpg" alt="Manicure Gallery">
-                    </article>
-                    <article class="naile-service-card">
-                        <img src="assets/images/04-pedicure.jpg" alt="Pedicure Gallery">
-                    </article>
-                    <article class="naile-service-card">
-                        <img src="assets/images/05-eyelash.jpg" alt="Eyelash Gallery">
-                    </article>
-                </div>
-
-            </section>
-
-            <!-- BOOKING -->
-
-            <section class="naile-services" id="booking">
-
-                <div class="naile-section-heading">
-                    <h2>Book Your Appointment</h2>
-                    <p>Jadwalkan perawatan kecantikan favoritmu bersama kami ♡</p>
-                    <a href="customer/booking.php" class="naile-button-primary">Booking Sekarang →</a>
-                </div>
-
-            </section>
-
-            <!-- ABOUT -->
-
-            <section class="naile-services" id="about">
-
-                <div class="naile-section-heading">
-                    <h2>About Nailé</h2>
-                    <p class="about-text">
-                        Nailé Beauty Studio hadir sebagai tempat perawatan
-                        kecantikan yang menyediakan Nail Art, Manicure,
-                        Pedicure, dan Eyelash dengan suasana nyaman.
-                    </p>
-                </div>
-
-            </section>
-
-        </main>
-
-        <footer class="footer">
-            <p>© 2026 Nailé Beauty Studio. All Rights Reserved.</p>
-        </footer>
+        </div>
 
     </div>
-
-</div>
 
 </body>
 </html>

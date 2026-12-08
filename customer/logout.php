@@ -1,18 +1,16 @@
+
 <?php
-require_once __DIR__ . '/../config/auth.php';
+session_start();
 
-$customer = current_customer();
+// Menghapus session Customer
+unset($_SESSION['customer_id']);
+unset($_SESSION['customer_name']);
+unset($_SESSION['customer_email']);
 
-forget_customer($customer['id'] ?? null);
+// Memperbarui ID session
+session_regenerate_id(true);
 
-$_SESSION = [];
-
-if (ini_get('session.use_cookies')) {
-    $p = session_get_cookie_params();
-    setcookie(session_name(), '', time() - 3600, $p['path'], $p['domain'], $p['secure'], $p['httponly']);
-}
-
-session_destroy();
-
-header('Location: ../index.php');
+// Kembali ke halaman pilihan login
+header("Location: ../index.php");
 exit;
+?>

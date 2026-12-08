@@ -62,90 +62,84 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
     <title>Register | Nailé Beauty Studio</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="../assets/css/auth.css">
+    <link rel="stylesheet" href="../assets/css/auth.css?v=12">
 </head>
 
 <body>
-
 <div class="auth-page">
-
     <div class="auth-container">
 
-        <div class="wave wave-bottom"></div>
-
         <!-- PANEL KIRI -->
-
         <aside class="auth-side">
             <div class="auth-side-content">
-                <span class="auth-bow">🎀</span>
                 <h2>Nailé<br>Beauty Studio</h2>
-                <p>Let Your Beauty Shine Brighter ✦</p>
+                <p>Beauty in Every Detail ♡</p>
             </div>
         </aside>
 
         <!-- PANEL KANAN -->
-
         <main class="auth-main">
+            <div class="auth-content register-content">
 
-            <div class="auth-tabs">
-                <a href="login.php">Login</a>
-                <a href="register.php" class="active">Register</a>
-            </div>
-
-            <h1>Create Account</h1>
-            <p class="auth-sub">Daftar dulu agar booking jadi lebih mudah ♡</p>
-
-            <?php if ($error != ""): ?>
-                <div class="auth-alert error">
-                    <?php echo $error; ?>
+                <div class="auth-tabs">
+                    <a href="login.php">Login</a>
+                    <a href="register.php" class="active">Register</a>
                 </div>
-            <?php endif; ?>
 
-            <form method="POST" action="register.php">
+                <h1>Create Account</h1>
+                <p class="auth-sub">Create your account and start your beauty journey ♡</p>
 
-                <label class="field">
-                    <span>Nama Lengkap</span>
-                    <input type="text" name="nama" value="<?php echo htmlspecialchars($nama); ?>"
-                           placeholder="Nama lengkap" maxlength="100" required>
-                </label>
+                <?php if ($error != ""): ?>
+                    <div class="auth-alert error">
+                        <?php echo htmlspecialchars($error); ?>
+                    </div>
+                <?php endif; ?>
 
-                <label class="field">
-                    <span>Email Address</span>
-                    <input type="email" name="email" value="<?php echo htmlspecialchars($email); ?>"
-                           placeholder="nama@email.com" maxlength="120" required>
-                </label>
+                <form method="POST" action="register.php">
+                    <label class="field">
+                        <span>Nama Lengkap</span>
+                        <input type="text" name="nama"
+                               value="<?php echo htmlspecialchars($nama); ?>"
+                               placeholder="Full Name" maxlength="100" autocomplete="name" required>
+                    </label>
 
-                <label class="field">
-                    <span>Nomor WhatsApp</span>
-                    <input type="tel" name="whatsapp" value="<?php echo htmlspecialchars($whatsapp); ?>"
-                           placeholder="081234567890" maxlength="20" required>
-                </label>
+                    <label class="field">
+                        <span>Email Address</span>
+                        <input type="email" name="email"
+                               value="<?php echo htmlspecialchars($email); ?>"
+                               placeholder="Email Address" maxlength="120" autocomplete="email" required>
+                    </label>
 
-                <label class="field">
-                    <span>Password</span>
-                    <input type="password" name="password" placeholder="Minimal 6 karakter" required>
-                </label>
+                    <label class="field">
+                        <span>Nomor WhatsApp</span>
+                        <input type="tel" name="whatsapp"
+                               value="<?php echo htmlspecialchars($whatsapp); ?>"
+                               placeholder="WhatsApp Number" maxlength="20" autocomplete="tel" required>
+                    </label>
 
-                <button type="submit" class="auth-button">Register</button>
+                    <label class="field">
+                        <span>Password</span>
+                        <input type="password" name="password"
+                               placeholder="Password (minimum 6 characters)"
+                               autocomplete="new-password" required>
+                    </label>
 
-            </form>
+                    <button type="submit" class="auth-button">Create Account</button>
+                </form>
 
-            <p class="auth-switch">
-                Sudah punya akun? <a href="login.php">Login</a>
-            </p>
+                <p class="auth-switch">
+                    Already have an account? <a href="login.php">Login</a>
+                </p>
 
-            <a href="../index.php" class="auth-back">← Kembali ke Home</a>
-
+                <a href="../index.php" class="auth-back">← Back to Home</a>
+            </div>
         </main>
-
     </div>
-
 </div>
-
 </body>
 </html>
