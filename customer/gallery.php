@@ -120,11 +120,22 @@ $gallery = [
             pointer-events: none;
         }
 
-        .bow-one {
-            top: 115px;
-            right: 65px;
-            font-size: 65px;
-        }
+.bow-one {
+    top: 115px;
+    right: 65px;
+    width: 120px;
+    font-size: initial;
+    z-index: 3;
+    transform: rotate(15deg);
+}
+
+.bow-one img {
+    width: 120px;
+    max-width: 120px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
 
         .sparkle-one {
             top: 125px;
@@ -149,14 +160,24 @@ $gallery = [
             z-index: 2;
         }
 
-        .gallery-logo {
-            font-family: 'Playfair Display', serif;
-            font-style: italic;
-            font-size: 27px;
-            line-height: 1.1;
-            color: #784451;
-            text-decoration: none;
-        }
+    .gallery-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 27px;
+    line-height: 1.1;
+    color: #784451;
+    text-decoration: none;
+}
+
+.gallery-logo .logo-bow {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
 
         .gallery-menu {
             display: flex;
@@ -441,10 +462,6 @@ $gallery = [
             .gallery-item {
                 border-radius: 13px;
             }
-
-            .bow-one {
-                display: none;
-            }
         }
     </style>
 </head>
@@ -458,29 +475,37 @@ $gallery = [
         <div class="wave wave-top"></div>
         <div class="wave wave-bottom"></div>
 
-        <div class="decoration bow-one">🎀</div>
+        <div class="decoration bow-one">
+    <img src="../assets/images/about/nailé-ribbon.png"
+         alt="Nailé Ribbon">
+</div>
         <div class="decoration sparkle-one">✧</div>
         <div class="decoration sparkle-two">✧</div>
 
         <!-- NAVBAR -->
+<nav class="gallery-navbar">
 
-        <nav class="gallery-navbar">
+    <a href="dashboard.php" class="gallery-logo">
+        <img src="../assets/images/about/nailé-ribbon.png"
+             alt="Nailé Bow"
+             class="logo-bow">
 
-            <a href="dashboard.php" class="gallery-logo">
-                🎀 Nailé<br>Beauty Studio
-            </a>
+        <span>
+            Nailé<br>
+            Beauty Studio
+        </span>
+    </a>
 
-            <div class="gallery-menu">
-                <a href="dashboard.php">Home</a>
-                <a href="services.php">Services</a>
-                <a href="gallery.php" class="active">Gallery</a>
-                <a href="booking.php">Booking</a>
-                <a href="about.php">About</a>
-                <a href="logout.php" class="logout-button">Logout</a>
-            </div>
+    <div class="gallery-menu">
+        <a href="dashboard.php">Home</a>
+        <a href="services.php">Services</a>
+        <a href="gallery.php" class="active">Gallery</a>
+        <a href="booking.php">Booking</a>
+        <a href="about.php">About</a>
+        <a href="logout.php" class="logout-button">Logout</a>
+    </div>
 
-        </nav>
-
+</nav>
         <!-- HEADER -->
 
         <section class="gallery-heading">

@@ -27,6 +27,7 @@ if (isset($_SESSION['customer_id'])) {
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="assets/css/auth.css?v=12">
 
     <style>
         * {
@@ -36,15 +37,11 @@ if (isset($_SESSION['customer_id'])) {
         }
 
         body {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 25px;
-            font-family: 'DM Sans', sans-serif;
-            background: linear-gradient(135deg, #F8E6E9, #FFF9F6);
-            color: #493B3B;
-        }
+    min-height: 100vh;
+    font-family: 'Poppins', sans-serif;
+    color: #493B3B;
+    background: transparent;
+}
 
         .login-container {
             width: 100%;
@@ -178,37 +175,84 @@ if (isset($_SESSION['customer_id'])) {
                 padding: 40px 25px;
             }
         }
+        .login-option {
+    display: block;
+    width: 100%;
+    padding: 16px 20px;
+    margin-bottom: 15px;
+    border: 1px solid #ecd4da;
+    border-radius: 16px;
+    text-decoration: none;
+    color: #70434d;
+    background: rgba(255, 255, 255, 0.75);
+    transition: 0.3s;
+}
+
+.login-option:hover {
+    background: #fbe7eb;
+    border-color: #c9788d;
+    transform: translateY(-3px);
+}
+
+.option-title {
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 5px;
+}
+
+.option-description {
+    font-size: 10px;
+    color: #94616c;
+}
+
+.register-link {
+    text-align: center;
+    margin-top: 20px;
+    font-size: 10px;
+    color: #94616c;
+}
+
+.register-link a {
+    color: #bd7185;
+    font-weight: 600;
+}
     </style>
 </head>
 
 <body>
 
-    <div class="login-container">
+    <div class="auth-page">
+    <div class="auth-container">
 
-        <!-- PANEL KIRI -->
-        <div class="login-left">
+        
+<!-- PANEL KIRI -->
+<aside class="auth-side">
+    <div class="auth-side-content">
 
-            <div class="logo">Nailé.</div>
+        <div class="logo">Nailé.</div>
 
-            <div class="logo-subtitle">
-                BEAUTY STUDIO
-            </div>
-
-            <p class="left-description">
-                Beauty begins with confidence.<br>
-                Welcome to Nailé Beauty Studio.
-            </p>
-
+        <div class="logo-subtitle">
+            BEAUTY STUDIO
         </div>
+
+        <p class="left-description">
+            Beauty begins with confidence.<br>
+            Welcome to Nailé Beauty Studio.
+        </p>
+
+    </div>
+</aside>
+
 
 
         <!-- PANEL KANAN -->
-        <div class="login-right">
+        <main class="auth-main">
+        <div class="auth-content">
 
-            <h2>Welcome to Nailé!</h2>
+            <h1>Welcome to Nailé!</h1>
 
-            <p class="description">
-                Silakan pilih jenis akun untuk melanjutkan.
+            <p class="auth-sub">
+             Silakan pilih jenis akun untuk melanjutkan ♡
             </p>
 
 
@@ -246,9 +290,10 @@ if (isset($_SESSION['customer_id'])) {
                 <a href="customer/register.php">Register di sini</a>
             </p>
 
-        </div>
-
+            </div>
+    </main>
     </div>
+</div>
 
 </body>
 </html>

@@ -37,6 +37,7 @@ $nama = $_SESSION['customer_name'] ?? "Customer";
         <div class="wave wave-top"></div>
         <div class="wave wave-mid"></div>
         <div class="wave wave-bottom"></div>
+    
 
         <div class="decoration sparkle-one">✧</div>
         <div class="decoration sparkle-two">♡</div>
@@ -45,21 +46,26 @@ $nama = $_SESSION['customer_name'] ?? "Customer";
         <!-- NAVBAR -->
         <nav class="booking-navbar">
 
-            <a href="dashboard.php" class="booking-logo">
-                🎀 Nailé<br>
-                Beauty Studio
-            </a>
+           <a href="dashboard.php" class="booking-logo">
+    <img src="../assets/images/about/nailé-ribbon.png"
+         alt="Nailé Bow"
+         class="logo-bow">
 
-            <div class="booking-menu">
+    <span>
+        Nailé<br>
+        Beauty Studio
+    </span>
+</a>    <div class="booking-menu">
                 <a href="dashboard.php" class="active">Home</a>
                 <a href="services.php">Services</a>
                 <a href="gallery.php">Gallery</a>
                 <a href="booking.php">Booking</a>
                 <a href="about.php">About</a>
-                <a href="logout.php">Logout</a>
+               <a href="logout.php" class="logout-btn">Logout</a>
             </div>
 
         </nav>
+        
 
 
         <main>

@@ -85,28 +85,39 @@ $nama = $_SESSION["customer_name"] ?? "Customer";
         }
 
         .decoration {
-            position: absolute;
-            font-size: 35px;
-            color: #d58c9f;
-            opacity: 0.7;
-            pointer-events: none;
-        }
+    position: absolute;
+    font-size: 35px;
+    color: #d58c9f;
+    opacity: 0.7;
+    pointer-events: none;
+}
 
-        .bow-one {
-            top: 115px;
-            right: 65px;
-            font-size: 65px;
-        }
+.bow-one {
+    top: 115px;
+    right: 65px;
+    width: 120px;
+    font-size: 0;
+    z-index: 1;
+    transform: rotate(15deg);
+}
 
-        .sparkle-one {
-            top: 125px;
-            left: 23%;
-        }
+.bow-one img {
+    display: block;
+    width: 120px;
+    max-width: 120px;
+    height: auto;
+    object-fit: contain;
+}
 
-        .sparkle-two {
-            top: 135px;
-            right: 30%;
-        }
+.sparkle-one {
+    top: 125px;
+    left: 23%;
+}
+
+.sparkle-two {
+    top: 135px;
+    right: 30%;
+}
 
         /* NAVBAR */
 
@@ -121,14 +132,24 @@ $nama = $_SESSION["customer_name"] ?? "Customer";
             z-index: 2;
         }
 
-        .services-logo {
-            font-family: 'Playfair Display', serif;
-            font-style: italic;
-            font-size: 27px;
-            line-height: 1.1;
-            color: #784451;
-            text-decoration: none;
-        }
+    .services-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 27px;
+    line-height: 1.1;
+    color: #784451;
+    text-decoration: none;
+}
+
+.services-logo .logo-bow {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
 
         .services-menu {
             display: flex;
@@ -325,10 +346,24 @@ $nama = $_SESSION["customer_name"] ?? "Customer";
             .service-card img {
                 height: 220px;
             }
+.bow-one {
+    position: absolute;
+    top: 115px;
+    right: 65px;
+    width: 120px;
+    height: auto;
+    font-size: 0;
+    z-index: 1;
+    transform: rotate(15deg);
+}
 
-            .bow-one {
-                display: none;
-            }
+.bow-one img {
+    display: block;
+    width: 120px !important;
+    max-width: 120px !important;
+    height: auto !important;
+    object-fit: contain;
+}
         }
     </style>
 </head>
@@ -337,22 +372,32 @@ $nama = $_SESSION["customer_name"] ?? "Customer";
 
 <div class="services-page">
 
-    <div class="services-container">
+   <div class="services-container">
 
-        <div class="wave wave-top"></div>
-        <div class="wave wave-bottom"></div>
+    <div class="wave wave-top"></div>
+    <div class="wave wave-bottom"></div>
 
-        <div class="decoration bow-one">🎀</div>
-        <div class="decoration sparkle-one">✧</div>
-        <div class="decoration sparkle-two">✧</div>
+    <div class="decoration bow-one">
+        <img src="../assets/images/about/nailé-ribbon.png"
+             alt="Nailé Ribbon">
+    </div>
 
+    <div class="decoration sparkle-one">✧</div>
+    <div class="decoration sparkle-two">✧</div>
         <!-- NAVBAR -->
 
         <nav class="services-navbar">
 
-            <a href="dashboard.php" class="services-logo">
-                🎀 Nailé<br>Beauty Studio
-            </a>
+           <a href="dashboard.php" class="services-logo">
+    <img src="../assets/images/about/nailé-ribbon.png"
+         alt="Nailé Bow"
+         class="logo-bow">
+
+    <span>
+        Nailé<br>
+        Beauty Studio
+    </span>
+</a>
 
             <div class="services-menu">
                 <a href="dashboard.php">Home</a>

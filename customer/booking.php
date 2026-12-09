@@ -144,11 +144,18 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
             pointer-events: none;
         }
 
-        .bow-one {
-            top: 115px;
-            right: 65px;
-            font-size: 65px;
-        }
+       .bow-one {
+    top: 115px;
+    right: 65px;
+    font-size: initial;
+}
+
+.bow-one img {
+    width: 120px;
+    height: auto;
+    object-fit: contain;
+    display: block;
+}
 
         .sparkle-one {
             top: 125px;
@@ -208,6 +215,24 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
             padding: 11px 23px;
             border-radius: 30px;
         }
+        .booking-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 27px;
+    line-height: 1.1;
+    color: #784451;
+    text-decoration: none;
+}
+
+.booking-logo .logo-bow {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+    flex-shrink: 0;
+}
 
         /* JUDUL */
 
@@ -503,7 +528,10 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
         <div class="wave wave-top"></div>
         <div class="wave wave-bottom"></div>
 
-        <div class="decoration bow-one">🎀</div>
+        <div class="decoration bow-one">
+    <img src="../assets/images/about/nailé-ribbon.png"
+         alt="Nailé Ribbon">
+</div>
         <div class="decoration sparkle-one">✧</div>
         <div class="decoration sparkle-two">✧</div>
 
@@ -511,9 +539,16 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 
         <nav class="booking-navbar">
 
-            <a href="../index.php" class="booking-logo">
-                🎀 Nailé<br>Beauty Studio
-            </a>
+           <a href="../index.php" class="booking-logo">
+    <img src="../assets/images/about/nailé-ribbon.png"
+         alt="Nailé Bow"
+         class="logo-bow">
+
+    <span>
+        Nailé<br>
+        Beauty Studio
+    </span>
+</a>
 
             <div class="booking-menu">
                 <a href="../index.php">Home</a>

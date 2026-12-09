@@ -1,3 +1,13 @@
+
+<?php
+session_start();
+
+if (!isset($_SESSION['customer_id'])) {
+    header("Location: login.php");
+    exit;
+}
+?>
+
 <!DOCTYPE html>
 <html lang="id">
 
@@ -56,16 +66,54 @@
             justify-content: space-between;
             background: rgba(255, 247, 248, 0.8);
         }
-
         .about-logo {
-            font-family: 'Playfair Display', serif;
-            font-style: italic;
-            font-size: 27px;
-            line-height: 1.1;
-            color: #784451;
-            text-decoration: none;
-        }
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 27px;
+    line-height: 1.1;
+    color: #784451;
+    text-decoration: none;
 
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+.about-logo img {
+    width: 55px !important;
+    height: 55px !important;
+    max-width: 55px !important;
+    object-fit: contain;
+    display: block;
+    flex-shrink: 0;
+}
+
+.hero-image {
+    position: relative;
+}
+
+.hero-decoration {
+    position: absolute;
+    top: -50px;
+    right: -40px;
+    z-index: 10;
+    width: 175px;
+    pointer-events: none;
+    transform: rotate(15deg);
+}
+
+.hero-decoration img {
+    width: 175px !important;
+    height: auto !important;
+    max-width: none !important;
+    object-fit: contain;
+    display: block;
+    background: transparent !important;
+    border: none !important;
+    border-radius: 0 !important;
+    box-shadow: none !important;
+}
         .about-menu {
             display: flex;
             align-items: center;
@@ -167,6 +215,12 @@
             font-size: 65px;
             color: #d58c9f;
         }
+        .hero-decoration img {
+    width: 90px;
+    height: 90px;
+    object-fit: contain;
+    display: block;
+}
 
         /* SECTION TITLE */
 
@@ -241,10 +295,21 @@
             transform: translateY(-5px);
         }
 
-        .vm-icon {
-            font-size: 35px;
-            margin-bottom: 15px;
-        }
+   .vm-icon {
+    background: transparent;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.vm-icon img {
+    width: 150px;
+    height: 150px;
+    object-fit: contain;
+    display: block;
+    mix-blend-mode: multiply;
+}
 
         .vm-card h3 {
             font-family: 'Playfair Display', serif;
@@ -291,10 +356,19 @@
             background: #fff5f7;
         }
 
-        .feature-icon {
-            font-size: 35px;
-            margin-bottom: 15px;
-        }
+       .feature-icon {
+    margin-bottom: 15px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.feature-icon img {
+    width: 115px;
+    height: 115px;
+    object-fit: contain;
+    display: block;
+}
 
         .feature-card h3 {
             font-family: 'Playfair Display', serif;
@@ -413,12 +487,19 @@
         <nav class="about-navbar">
 
             <a href="../index.php" class="about-logo">
-                🎀 Nailé<br>Beauty Studio
-            </a>
+    <img src="../assets/images/about/nailé-ribbon.png"
+         alt="Nailé Bow"
+         class="logo-bow">
+
+    <span>
+        Nailé<br>
+        Beauty Studio
+    </span>
+</a>
 
             <div class="about-menu">
 
-                <a href="../index.php">Home</a>
+                <a href="dashboard.php">Home</a>
 
                 <a href="services.php">Services</a>
 
@@ -464,8 +545,9 @@
 
             <div class="hero-image">
 
-                <div class="hero-decoration">🎀</div>
-
+              <div class="hero-decoration">
+    <img src="../assets/images/about/nailé-ribbon.png" alt="Pink Ribbon">
+</div>
                 <img src="../assets/images/02-nail-art.jpg"
                      alt="Nail Art Nailé Beauty Studio">
 
@@ -535,7 +617,9 @@
 
                 <div class="vm-card">
 
-                    <div class="vm-icon">🌸</div>
+                    <div class="vm-icon">
+                <img src="../assets/images/about/vision-bunga.png" alt="Our Vision">
+            </div>
 
                     <h3>Our Vision</h3>
 
@@ -550,7 +634,9 @@
 
                 <div class="vm-card">
 
-                    <div class="vm-icon">🎀</div>
+                    <div class="vm-icon">
+    <img src="../assets/images/about/mission-pita.png" alt="Our Mission">
+</div>
 
                     <h3>Our Mission</h3>
 
@@ -591,7 +677,9 @@
 
                 <div class="feature-card">
 
-                    <div class="feature-icon">💅</div>
+                    <div class="feature-icon">
+    <img src="../assets/images/about/creative-designs.png" alt="Creative Designs">
+</div>
 
                     <h3>Creative Designs</h3>
 
@@ -604,7 +692,9 @@
 
                 <div class="feature-card">
 
-                    <div class="feature-icon">🌷</div>
+                   <div class="feature-icon">
+    <img src="../assets/images/about/friendly-service.png" alt="Friendly Service">
+</div>
 
                     <h3>Friendly Service</h3>
 
@@ -617,7 +707,9 @@
 
                 <div class="feature-card">
 
-                    <div class="feature-icon">✨</div>
+                    <div class="feature-icon">
+    <img src="../assets/images/about/quality-care.png" alt="Quality Care">
+</div>
 
                     <h3>Quality Care</h3>
 
@@ -630,7 +722,9 @@
 
                 <div class="feature-card">
 
-                    <div class="feature-icon">🩷</div>
+                    <div class="feature-icon">
+    <img src="../assets/images/about/comfortable-place.png" alt="Comfortable Place">
+</div>
 
                     <h3>Comfortable Place</h3>
 
