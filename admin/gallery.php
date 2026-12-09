@@ -1,3 +1,4 @@
+<?php require __DIR__ . '/../config/auth.php'; ?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -66,7 +67,7 @@
     </div>
 
     <div class="card">
-        <img src="../assets/images/05-eylash.jpg" alt="Eyelash">
+        <img src="../assets/images/05-eyelash.jpg" alt="Eyelash">
         <p>Eyelash</p>
     </div>
 

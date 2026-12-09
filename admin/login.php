@@ -1,14 +1,29 @@
 <?php
 session_start();
+require __DIR__ . '/../config/database.php';
+
+// Kalau sudah login, langsung ke dashboard
+if (!empty($_SESSION['admin'])) {
+    header("Location: dashboard.php");
+    exit;
+}
 
 $error = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $username = $_POST['username'];
-    $password = $_POST['password'];
+    $username = trim($_POST['username'] ?? "");
+    $password = $_POST['password'] ?? "";
 
-    if ($username == "admin" && $password == "admin123") {
+    // Ambil data admin dari database berdasarkan username
+    $stmt = $pdo->prepare("SELECT * FROM admin WHERE username = ?");
+    $stmt->execute([$username]);
+    $admin = $stmt->fetch();
+
+    // Cocokkan password dengan hash yang tersimpan
+    if ($admin && password_verify($password, $admin['password_hash'])) {
+        session_regenerate_id(true);
         $_SESSION['admin'] = true;
+        $_SESSION['admin_username'] = $admin['username'];
         header("Location: dashboard.php");
         exit;
     } else {

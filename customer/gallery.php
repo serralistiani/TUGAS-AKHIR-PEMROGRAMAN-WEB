@@ -36,11 +36,6 @@ $gallery = [
 
     // EYELASH
     ["file" => "eyelash/eyelash-01.jpg", "category" => "eyelash", "title" => "Natural Lashes"],
-    ["file" => "eyelash/eyelash-02.jpg", "category" => "eyelash", "title" => "Classic Lashes"],
-    ["file" => "eyelash/eyelash-03.jpg", "category" => "eyelash", "title" => "Hybrid Lashes"],
-    ["file" => "eyelash/eyelash-04.jpg", "category" => "eyelash", "title" => "Volume Lashes"],
-    ["file" => "eyelash/eyelash-05.jpg", "category" => "eyelash", "title" => "Mega Volume"],
-    ["file" => "eyelash/eyelash-06.jpg", "category" => "eyelash", "title" => "Wispy Lashes"],
 ];
 ?>
 

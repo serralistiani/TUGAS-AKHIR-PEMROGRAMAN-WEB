@@ -1,6 +1,19 @@
 
 <?php
-session_start();
+require __DIR__ . '/../config/auth.php';
+require __DIR__ . '/../config/database.php';
+
+// Hitung ringkasan data dari database
+$totalPesanan   = $pdo->query("SELECT COUNT(*) FROM pesanan")->fetchColumn();
+$totalPelanggan = $pdo->query("SELECT COUNT(*) FROM customers")->fetchColumn();
+$totalPending   = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Pending'")->fetchColumn();
+
+// Pendapatan dihitung dari pesanan yang statusnya "Selesai"
+$totalPendapatan = $pdo->query(
+    "SELECT COALESCE(SUM(l.harga), 0)
+     FROM pesanan p JOIN layanan l ON l.id = p.layanan_id
+     WHERE p.status = 'Selesai'"
+)->fetchColumn();
 ?>
 <!DOCTYPE html>
 <html lang="id">
@@ -403,7 +416,7 @@ session_start();
 
     <p class="menu-title">AKUN</p>
 
-    <a href="login.php" class="logout">
+    <a href="logout.php" class="logout">
         <span>🚪</span> Logout
     </a>
 
@@ -462,8 +475,8 @@ session_start();
             </div>
 
             <h3>Total Pesanan</h3>
-            <h2>124</h2>
-            <p>Jumlah pesanan pelanggan</p>
+            <h2><?= $totalPesanan ?></h2>
+            <p><?= $totalPending ?> pesanan masih pending</p>
 
         </div>
 
@@ -475,7 +488,7 @@ session_start();
             </div>
 
             <h3>Total Pelanggan</h3>
-            <h2>842</h2>
+            <h2><?= $totalPelanggan ?></h2>
             <p>Jumlah pelanggan studio</p>
 
         </div>
@@ -488,8 +501,8 @@ session_start();
             </div>
 
             <h3>Total Pendapatan</h3>
-            <h2>Rp24,5 Jt</h2>
-            <p>Estimasi pendapatan</p>
+            <h2>Rp<?= number_format($totalPendapatan, 0, ',', '.') ?></h2>
+            <p>Dari pesanan berstatus Selesai</p>
 
         </div>
 

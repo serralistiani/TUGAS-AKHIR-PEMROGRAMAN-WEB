@@ -1,6 +1,7 @@
 <?php
 session_start();
-$koneksi = include "../config/database.php";
+
+require __DIR__ . '/../config/database.php';
 
 // kalau sudah login, langsung ke home
 if (isset($_SESSION['customer_id'])) {
@@ -29,29 +30,21 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         $error = "Nomor WhatsApp tidak valid. Contoh: 081234567890.";
     } elseif (strlen($password) < 6) {
         $error = "Password minimal 6 karakter.";
-    } elseif (!$koneksi) {
-        $error = "Database tidak dapat dihubungi. Pastikan MySQL di XAMPP sudah aktif.";
     } else {
         // cek apakah email sudah terdaftar
-        $cek = mysqli_prepare($koneksi, "SELECT id FROM customers WHERE email = ?");
-        mysqli_stmt_bind_param($cek, "s", $email);
-        mysqli_stmt_execute($cek);
-        $hasil = mysqli_stmt_get_result($cek);
+        $cek = $pdo->prepare("SELECT id FROM customers WHERE email = ?");
+        $cek->execute([$email]);
 
-        if (mysqli_fetch_assoc($hasil)) {
+        if ($cek->fetch()) {
             $error = "Email sudah terdaftar. Silakan login.";
         } else {
             $password_hash = password_hash($password, PASSWORD_DEFAULT);
 
-            $stmt = mysqli_prepare($koneksi, "INSERT INTO customers (nama, email, whatsapp, password) VALUES (?, ?, ?, ?)");
-            mysqli_stmt_bind_param($stmt, "ssss", $nama, $email, $whatsapp, $password_hash);
+            $stmt = $pdo->prepare("INSERT INTO customers (nama, email, whatsapp, password) VALUES (?, ?, ?, ?)");
+            $stmt->execute([$nama, $email, $whatsapp, $password_hash]);
 
-            if (mysqli_stmt_execute($stmt)) {
-                header("Location: login.php?registered=1");
-                exit;
-            } else {
-                $error = "Registrasi gagal, silakan coba lagi.";
-            }
+            header("Location: login.php?registered=1");
+            exit;
         }
     }
 }

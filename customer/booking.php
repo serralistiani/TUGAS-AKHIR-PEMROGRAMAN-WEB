@@ -1,20 +1,65 @@
 <?php
+session_start();
+
+// Booking hanya untuk customer yang sudah login
+if (!isset($_SESSION['customer_id'])) {
+    header("Location: login.php");
+    exit;
+}
+
+require __DIR__ . '/../config/database.php';
+
 $pesan = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $nama = htmlspecialchars($_POST["nama"] ?? "");
-    $telepon = htmlspecialchars($_POST["telepon"] ?? "");
-    $layanan = htmlspecialchars($_POST["layanan"] ?? "");
-    $tanggal = htmlspecialchars($_POST["tanggal"] ?? "");
-    $jam = htmlspecialchars($_POST["jam"] ?? "");
-    $catatan = htmlspecialchars($_POST["catatan"] ?? "");
+    $nama    = trim($_POST["nama"] ?? "");
+    $telepon = trim($_POST["telepon"] ?? "");
+    $layanan = trim($_POST["layanan"] ?? "");
+    $tanggal = trim($_POST["tanggal"] ?? "");
+    $jam     = trim($_POST["jam"] ?? "");
+    $catatan = trim($_POST["catatan"] ?? "");
 
-    if ($nama && $telepon && $layanan && $tanggal && $jam) {
-        $pesan = "Booking berhasil dibuat! Terima kasih, " . $nama . ".";
-    } else {
+    $jamTersedia = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+
+    if (!$nama || !$telepon || !$layanan || !$tanggal || !$jam) {
         $pesan = "Mohon lengkapi semua data booking.";
+    } elseif ($tanggal < date("Y-m-d")) {
+        $pesan = "Tanggal booking tidak boleh tanggal yang sudah lewat.";
+    } elseif (!in_array($jam, $jamTersedia)) {
+        $pesan = "Jam booking tidak valid.";
+    } else {
+        try {
+            // Cari id layanan berdasarkan nama layanan yang dipilih
+            $stmt = $pdo->prepare("SELECT id FROM layanan WHERE nama = ?");
+            $stmt->execute([$layanan]);
+            $layananId = $stmt->fetchColumn();
+
+            if (!$layananId) {
+                $pesan = "Layanan tidak ditemukan.";
+            } else {
+                // Simpan pesanan atas nama customer yang sedang login
+                $stmt = $pdo->prepare(
+                    "INSERT INTO pesanan (customer_id, layanan_id, nama, telepon, tanggal, jam, catatan)
+                     VALUES (?, ?, ?, ?, ?, ?, ?)"
+                );
+                $stmt->execute([$_SESSION['customer_id'], $layananId, $nama, $telepon, $tanggal, $jam, $catatan]);
+
+                $pesan = "Booking berhasil dibuat! Terima kasih, " . htmlspecialchars($nama) . ".";
+            }
+        } catch (PDOException $e) {
+            // Kode 23505 = data kembar (jadwal sudah dibooking orang lain)
+            if ($e->getCode() == "23505") {
+                $pesan = "Maaf, jadwal " . htmlspecialchars($layanan) . " pada tanggal dan jam tersebut sudah dibooking. Silakan pilih jam lain.";
+            } else {
+                $pesan = "Terjadi kesalahan saat menyimpan booking.";
+            }
+        }
     }
 }
+
+// Nama & nomor WhatsApp customer untuk mengisi form otomatis
+$namaCustomer = $_SESSION['customer_name'] ?? "";
+$teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 ?>
 
 <!DOCTYPE html>
@@ -629,10 +674,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
                 <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:15px;">
 
-                    <input type="text" name="nama" placeholder="Full Name" required
+                    <input type="text" name="nama" placeholder="Full Name" value="<?= htmlspecialchars($namaCustomer) ?>" required
                         style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
 
-                    <input type="tel" name="telepon" placeholder="Phone Number" required
+                    <input type="tel" name="telepon" placeholder="Phone Number" value="<?= htmlspecialchars($teleponCustomer) ?>" required
                         style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
 
                     <input type="text" name="catatan" placeholder="Additional Notes (Optional)"

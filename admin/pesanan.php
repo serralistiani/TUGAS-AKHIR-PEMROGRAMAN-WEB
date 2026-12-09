@@ -1,3 +1,23 @@
+<?php
+require __DIR__ . '/../config/auth.php';
+require __DIR__ . '/../config/database.php';
+
+$daftarStatus = ['Pending', 'Dikonfirmasi', 'Selesai', 'Dibatalkan'];
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && in_array($_POST['status'] ?? '', $daftarStatus)) {
+    $stmt = $pdo->prepare("UPDATE pesanan SET status = ? WHERE id = ?");
+    $stmt->execute([$_POST['status'], (int) $_POST['id']]);
+    header('Location: pesanan.php');
+    exit;
+}
+
+$pesanan = $pdo->query(
+    "SELECT p.id, p.nama, p.telepon, l.nama AS layanan, p.tanggal, p.jam, p.catatan, p.status
+     FROM pesanan p
+     JOIN layanan l ON l.id = p.layanan_id
+     ORDER BY p.tanggal DESC, p.jam DESC"
+)->fetchAll();
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -44,6 +64,25 @@
             text-decoration: none;
             color: #70404d;
         }
+
+        .status-form {
+            display: flex;
+            gap: 6px;
+        }
+
+        .status-form select,
+        .status-form button {
+            padding: 6px 8px;
+            border-radius: 8px;
+            border: 1px solid #e5c1cb;
+        }
+
+        .status-form button {
+            background: #c8758c;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
     </style>
 </head>
 
@@ -59,39 +98,42 @@
     <tr>
         <th>No</th>
         <th>Nama Pelanggan</th>
+        <th>Telepon</th>
         <th>Layanan</th>
         <th>Tanggal</th>
         <th>Jam</th>
+        <th>Catatan</th>
         <th>Status</th>
     </tr>
 
-    <tr>
-        <td>1</td>
-        <td>Sarah</td>
-        <td>Nail Art</td>
-        <td>15-04-2025</td>
-        <td>10:00</td>
-        <td>Pending</td>
-    </tr>
+    <?php if (!$pesanan): ?>
+        <tr>
+            <td colspan="8">Belum ada pesanan.</td>
+        </tr>
+    <?php endif; ?>
 
-    <tr>
-        <td>2</td>
-        <td>Putri</td>
-        <td>Eyelash</td>
-        <td>16-04-2025</td>
-        <td>13:00</td>
-        <td>Selesai</td>
-    </tr>
-
-    <tr>
-        <td>3</td>
-        <td>Nadia</td>
-        <td>Manicure</td>
-        <td>17-04-2025</td>
-        <td>15:00</td>
-        <td>Pending</td>
-    </tr>
-
+    <?php foreach ($pesanan as $i => $row): ?>
+        <tr>
+            <td><?= $i + 1 ?></td>
+            <td><?= htmlspecialchars($row['nama']) ?></td>
+            <td><?= htmlspecialchars($row['telepon']) ?></td>
+            <td><?= htmlspecialchars($row['layanan']) ?></td>
+            <td><?= date('d-m-Y', strtotime($row['tanggal'])) ?></td>
+            <td><?= substr($row['jam'], 0, 5) ?></td>
+            <td><?= htmlspecialchars($row['catatan'] ?? '') ?></td>
+            <td>
+                <form method="POST" class="status-form">
+                    <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                    <select name="status">
+                        <?php foreach ($daftarStatus as $status): ?>
+                            <option <?= $status == $row['status'] ? 'selected' : '' ?>><?= $status ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                    <button type="submit">Simpan</button>
+                </form>
+            </td>
+        </tr>
+    <?php endforeach; ?>
 </table>
 
 </body>

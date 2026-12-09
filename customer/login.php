@@ -2,12 +2,12 @@
 <?php
 session_start();
 
-$koneksi = include "../config/database.php";
+require __DIR__ . '/../config/database.php';
 
 $error = "";
 
 // Jika sudah login sebagai admin
-if (isset($_SESSION['admin']) && $_SESSION['admin'] === true) {
+if (!empty($_SESSION['admin'])) {
     header("Location: ../admin/dashboard.php");
     exit;
 }
@@ -33,18 +33,12 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
     if ($email == "" || $password == "") {
         $error = "Email dan password wajib diisi.";
-    } elseif (!$koneksi) {
-        $error = "Database tidak dapat dihubungi.";
     } else {
 
         // Mencari akun customer berdasarkan email
-        $stmt = mysqli_prepare($koneksi, "SELECT id, nama, email, password FROM customers WHERE email = ?");
-
-        mysqli_stmt_bind_param($stmt, "s", $email);
-        mysqli_stmt_execute($stmt);
-
-        $hasil = mysqli_stmt_get_result($stmt);
-        $customer = mysqli_fetch_assoc($hasil);
+        $stmt = $pdo->prepare("SELECT id, nama, email, whatsapp, password FROM customers WHERE email = ?");
+        $stmt->execute([$email]);
+        $customer = $stmt->fetch();
 
         if ($customer && password_verify($password, $customer['password'])) {
 
@@ -57,6 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             $_SESSION['customer_id'] = $customer['id'];
             $_SESSION['customer_name'] = $customer['nama'];
             $_SESSION['customer_email'] = $customer['email'];
+            $_SESSION['customer_whatsapp'] = $customer['whatsapp'];
 
             // Masuk ke Dashboard Customer
             header("Location: dashboard.php");

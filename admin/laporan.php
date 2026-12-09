@@ -1,3 +1,23 @@
+<?php
+require __DIR__ . '/../config/auth.php';
+require __DIR__ . '/../config/database.php';
+
+$totalPendapatan = $pdo->query(
+    "SELECT COALESCE(SUM(l.harga), 0)
+     FROM pesanan p JOIN layanan l ON l.id = p.layanan_id
+     WHERE p.status = 'Selesai'"
+)->fetchColumn();
+
+$ringkasan = $pdo->query(
+    "SELECT l.nama,
+            COUNT(p.id) AS jumlah_pesanan,
+            COALESCE(SUM(CASE WHEN p.status = 'Selesai' THEN l.harga ELSE 0 END), 0) AS pendapatan
+     FROM layanan l
+     LEFT JOIN pesanan p ON p.layanan_id = l.id AND p.status <> 'Dibatalkan'
+     GROUP BY l.id
+     ORDER BY l.id"
+)->fetchAll();
+?>
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -48,7 +68,7 @@
 
 <div class="card">
     <h2>Total Pendapatan</h2>
-    <h1>Rp24.500.000</h1>
+    <h1>Rp<?= number_format($totalPendapatan, 0, ',', '.') ?></h1>
 </div>
 
 <div class="card">
@@ -58,27 +78,16 @@
         <tr>
             <th>Nama Layanan</th>
             <th>Jumlah Pesanan</th>
+            <th>Pendapatan (Selesai)</th>
         </tr>
 
-        <tr>
-            <td>Nail Art</td>
-            <td>50</td>
-        </tr>
-
-        <tr>
-            <td>Manicure</td>
-            <td>30</td>
-        </tr>
-
-        <tr>
-            <td>Pedicure</td>
-            <td>25</td>
-        </tr>
-
-        <tr>
-            <td>Eyelash</td>
-            <td>19</td>
-        </tr>
+        <?php foreach ($ringkasan as $row): ?>
+            <tr>
+                <td><?= htmlspecialchars($row['nama']) ?></td>
+                <td><?= $row['jumlah_pesanan'] ?></td>
+                <td>Rp<?= number_format($row['pendapatan'], 0, ',', '.') ?></td>
+            </tr>
+        <?php endforeach; ?>
     </table>
 </div>
 
