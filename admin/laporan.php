@@ -3,14 +3,34 @@
 require __DIR__ . '/../config/auth.php';
 require __DIR__ . '/../config/database.php';
 
-$totalPendapatan = $pdo->query("
+$bulan = $_GET['bulan'] ?? '';
+
+if (!preg_match('/^\d{4}-(0[1-9]|1[0-2])$/', $bulan)) {
+    $bulan = '';
+}
+
+$namaBulan = [
+    '01' => 'Januari', '02' => 'Februari', '03' => 'Maret', '04' => 'April',
+    '05' => 'Mei', '06' => 'Juni', '07' => 'Juli', '08' => 'Agustus',
+    '09' => 'September', '10' => 'Oktober', '11' => 'November', '12' => 'Desember',
+];
+
+$periode = 'Semua Periode';
+if ($bulan != '') {
+    $periode = $namaBulan[substr($bulan, 5, 2)] . ' ' . substr($bulan, 0, 4);
+}
+
+$stmt = $pdo->prepare("
     SELECT COALESCE(SUM(l.harga), 0)
     FROM pesanan p
     JOIN layanan l ON l.id = p.layanan_id
     WHERE p.status = 'Selesai'
-")->fetchColumn();
+      AND (? = '' OR to_char(p.tanggal, 'YYYY-MM') = ?)
+");
+$stmt->execute([$bulan, $bulan]);
+$totalPendapatan = $stmt->fetchColumn();
 
-$ringkasan = $pdo->query("
+$stmt = $pdo->prepare("
     SELECT l.nama,
            COUNT(p.id) AS jumlah_pesanan,
            COALESCE(SUM(
@@ -18,10 +38,14 @@ $ringkasan = $pdo->query("
            ), 0) AS pendapatan
     FROM layanan l
     LEFT JOIN pesanan p
-        ON p.layanan_id = l.id AND p.status <> 'Dibatalkan'
+        ON p.layanan_id = l.id
+       AND p.status <> 'Dibatalkan'
+       AND (? = '' OR to_char(p.tanggal, 'YYYY-MM') = ?)
     GROUP BY l.id, l.nama
     ORDER BY l.id
-")->fetchAll();
+");
+$stmt->execute([$bulan, $bulan]);
+$ringkasan = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -199,6 +223,52 @@ tr:hover td {
     font-weight: 600;
 }
 
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+}
+
+.filter-form {
+    display: flex;
+    gap: 8px;
+}
+
+.filter-form input {
+    padding: 9px 12px;
+    border: 1px solid #ecd3da;
+    border-radius: 9px;
+    font-family: inherit;
+    font-size: 12px;
+    color: #70404d;
+    background: white;
+}
+
+.filter-form button,
+.filter-form a {
+    padding: 10px 15px;
+    border: none;
+    border-radius: 9px;
+    background: #c8758c;
+    color: white;
+    font-family: inherit;
+    font-size: 12px;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.filter-form a {
+    background: #f6e3e8;
+    color: #a3455d;
+}
+
+.periode {
+    font-size: 12px;
+    opacity: .85;
+    margin-top: 6px;
+}
+
 .empty {
     text-align: center;
     padding: 25px;
@@ -219,7 +289,7 @@ tr:hover td {
 }
 
 @media print {
-    .sidebar, .print-btn {
+    .sidebar, .print-btn, .filter-form {
         display: none !important;
     }
 
@@ -274,15 +344,26 @@ tr:hover td {
             <p>Ringkasan pendapatan dan penjualan Nailé Beauty Studio.</p>
         </div>
 
-        <button class="print-btn" onclick="window.print()">
-            <i data-lucide="printer"></i>
-            Cetak Laporan
-        </button>
+        <div class="header-actions">
+            <form method="GET" class="filter-form">
+                <input type="month" name="bulan" value="<?= htmlspecialchars($bulan) ?>">
+                <button type="submit">Tampilkan</button>
+                <?php if ($bulan != ''): ?>
+                    <a href="laporan.php">Semua</a>
+                <?php endif; ?>
+            </form>
+
+            <button class="print-btn" onclick="window.print()">
+                <i data-lucide="printer"></i>
+                Cetak Laporan
+            </button>
+        </div>
     </div>
 
     <section class="income-card">
         <p><i data-lucide="wallet" style="width:16px;vertical-align:middle;"></i> Total Pendapatan</p>
         <h2>Rp<?= number_format($totalPendapatan, 0, ',', '.') ?></h2>
+        <p class="periode">Periode: <?= $periode ?></p>
     </section>
 
     <section class="table-card">
