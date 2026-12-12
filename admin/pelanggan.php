@@ -3,14 +3,19 @@
 require __DIR__ . '/../config/auth.php';
 require __DIR__ . '/../config/database.php';
 
-$pelanggan = $pdo->query("
+$cari = trim($_GET['cari'] ?? '');
+
+$stmt = $pdo->prepare("
     SELECT c.id, c.nama, c.email, c.whatsapp, c.created_at,
            COUNT(p.id) AS jumlah_pesanan
     FROM customers c
     LEFT JOIN pesanan p ON p.customer_id = c.id
+    WHERE c.nama ILIKE ? OR c.email ILIKE ? OR c.whatsapp ILIKE ?
     GROUP BY c.id, c.nama, c.email, c.whatsapp, c.created_at
     ORDER BY c.id DESC
-")->fetchAll();
+");
+$stmt->execute(['%' . $cari . '%', '%' . $cari . '%', '%' . $cari . '%']);
+$pelanggan = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -150,6 +155,61 @@ tr:hover td {
     font-weight: 600;
 }
 
+.card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px;
+    margin-bottom: 20px;
+}
+
+.card-header h2 {
+    margin-bottom: 0;
+}
+
+.search-form {
+    display: flex;
+    gap: 8px;
+}
+
+.search-form input {
+    width: 260px;
+    padding: 10px 14px;
+    border: 1px solid #ecd3da;
+    border-radius: 10px;
+    font: 12px Poppins, sans-serif;
+    color: #70404d;
+}
+
+.search-form input:focus {
+    outline: none;
+    border-color: #c8758c;
+}
+
+.search-form button,
+.search-form a {
+    padding: 10px 16px;
+    border: none;
+    border-radius: 10px;
+    background: #c8758c;
+    color: white;
+    font: 500 12px Poppins, sans-serif;
+    text-decoration: none;
+    cursor: pointer;
+}
+
+.search-form a {
+    background: #f6e3e8;
+    color: #a3455d;
+}
+
+.search-info {
+    font-size: 12px;
+    color: #9b8585;
+    margin-bottom: 15px;
+}
+
 .empty {
     text-align: center;
     padding: 30px;
@@ -162,6 +222,8 @@ tr:hover td {
 }
 
 @media(max-width: 600px) {
+    .search-form,
+    .search-form input { width: 100%; }
     .sidebar { width: 65px; padding: 20px 10px; }
     .logo { font-size: 0; }
     .logo span, .menu a span { display: none; }
@@ -198,7 +260,21 @@ tr:hover td {
     </div>
 
     <section class="table-card">
-        <h2>Daftar Pelanggan</h2>
+        <div class="card-header">
+            <h2>Daftar Pelanggan</h2>
+
+            <form method="GET" class="search-form">
+                <input type="text" name="cari" placeholder="Cari nama, email, atau WhatsApp..." value="<?= htmlspecialchars($cari) ?>">
+                <button type="submit">Cari</button>
+                <?php if ($cari != ''): ?>
+                    <a href="pelanggan.php">Reset</a>
+                <?php endif; ?>
+            </form>
+        </div>
+
+        <?php if ($cari != ''): ?>
+            <p class="search-info">Ditemukan <?= count($pelanggan) ?> pelanggan untuk "<?= htmlspecialchars($cari) ?>".</p>
+        <?php endif; ?>
 
         <table>
             <thead>
@@ -216,7 +292,7 @@ tr:hover td {
                 <?php if (!$pelanggan): ?>
                     <tr>
                         <td colspan="6" class="empty">
-                            Belum ada pelanggan terdaftar.
+                            <?= $cari != '' ? 'Pelanggan tidak ditemukan.' : 'Belum ada pelanggan terdaftar.' ?>
                         </td>
                     </tr>
                 <?php else: ?>
