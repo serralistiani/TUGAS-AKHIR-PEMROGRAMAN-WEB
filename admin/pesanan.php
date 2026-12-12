@@ -12,13 +12,18 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && in_array($_POST['status'] ?? '', $da
     exit;
 }
 
-$pesanan = $pdo->query("
+$cari = trim($_GET['cari'] ?? '');
+
+$stmt = $pdo->prepare("
     SELECT p.id, p.nama, p.telepon, l.nama AS layanan,
            p.tanggal, p.jam, p.catatan, p.status
     FROM pesanan p
     JOIN layanan l ON l.id = p.layanan_id
+    WHERE p.nama ILIKE ? OR p.telepon ILIKE ?
     ORDER BY p.tanggal DESC, p.jam DESC
-")->fetchAll();
+");
+$stmt->execute(['%' . $cari . '%', '%' . $cari . '%']);
+$pesanan = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -137,6 +142,61 @@ $pesanan = $pdo->query("
         .content h2 {
             font-size: 20px;
             margin-bottom: 20px;
+        }
+
+        .content-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+
+        .content-header h2 {
+            margin-bottom: 0;
+        }
+
+        .search-form {
+            display: flex;
+            gap: 8px;
+        }
+
+        .search-form input {
+            width: 240px;
+            padding: 10px 14px;
+            border: 1px solid #ecd3da;
+            border-radius: 10px;
+            font: 12px Poppins, sans-serif;
+            color: #70404d;
+        }
+
+        .search-form input:focus {
+            outline: none;
+            border-color: #c8758c;
+        }
+
+        .search-form button,
+        .search-form a {
+            padding: 10px 16px;
+            border: none;
+            border-radius: 10px;
+            background: #c8758c;
+            color: white;
+            font: 500 12px Poppins, sans-serif;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        .search-form a {
+            background: #f6e3e8;
+            color: #a3455d;
+        }
+
+        .search-info {
+            font-size: 12px;
+            color: #a58a90;
+            margin-bottom: 15px;
         }
 
         .table-wrapper {
@@ -263,6 +323,11 @@ $pesanan = $pdo->query("
             .content {
                 padding: 15px;
             }
+
+            .search-form,
+            .search-form input {
+                width: 100%;
+            }
         }
     </style>
 </head>
@@ -320,7 +385,21 @@ $pesanan = $pdo->query("
 
         <section class="content">
 
-            <h2>Daftar Pesanan ♡</h2>
+            <div class="content-header">
+                <h2>Daftar Pesanan ♡</h2>
+
+                <form method="GET" class="search-form">
+                    <input type="text" name="cari" placeholder="Cari nama atau nomor telepon..." value="<?= htmlspecialchars($cari) ?>">
+                    <button type="submit">Cari</button>
+                    <?php if ($cari != ''): ?>
+                        <a href="pesanan.php">Reset</a>
+                    <?php endif; ?>
+                </form>
+            </div>
+
+            <?php if ($cari != ''): ?>
+                <p class="search-info">Ditemukan <?= count($pesanan) ?> pesanan untuk "<?= htmlspecialchars($cari) ?>".</p>
+            <?php endif; ?>
 
             <div class="table-wrapper">
 
@@ -343,7 +422,7 @@ $pesanan = $pdo->query("
                         <?php if (!$pesanan): ?>
                             <tr>
                                 <td colspan="8" class="empty">
-                                    Belum ada pesanan.
+                                    <?= $cari != '' ? 'Pesanan tidak ditemukan.' : 'Belum ada pesanan.' ?>
                                 </td>
                             </tr>
                         <?php endif; ?>
