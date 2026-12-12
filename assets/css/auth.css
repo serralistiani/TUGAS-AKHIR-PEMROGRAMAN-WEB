@@ -505,3 +505,45 @@ a {
 .auth-main {
     background: transparent !important;
 }
+
+/* PASSWORD TOGGLE */
+.password-wrapper {
+    position: relative;
+    width: 100%;
+}
+
+.password-wrapper input {
+    width: 100% !important;
+    padding-right: 55px !important;
+}
+
+.password-wrapper .toggle-password {
+    position: absolute !important;
+    top: 50% !important;
+    right: 12px !important;
+    transform: translateY(-50%) !important;
+
+    width: 35px !important;
+    height: 35px !important;
+    min-width: 35px !important;
+
+    display: flex !important;
+    justify-content: center !important;
+    align-items: center !important;
+
+    padding: 0 !important;
+    margin: 0 !important;
+
+    background: transparent !important;
+    border: none !important;
+    border-radius: 50% !important;
+    box-shadow: none !important;
+
+    color: #B87586 !important;
+    cursor: pointer !important;
+    z-index: 10 !important;
+}
+
+.password-wrapper .toggle-password svg {
+    pointer-events: none;
+}

@@ -144,15 +144,48 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
                     </label>
 
 
-                    <label class="field">
-                        <span>Password</span>
+                   
+<label class="field">
+    <span>Password</span>
 
-                        <input type="password"
-                               name="password"
-                               placeholder="Password"
-                               autocomplete="current-password"
-                               required>
-                    </label>
+    <div class="password-wrapper">
+
+        <input
+            type="password"
+            name="password"
+            id="customerPassword"
+            placeholder="Password"
+            autocomplete="current-password"
+            required
+        >
+
+        <button
+            type="button"
+            class="toggle-password"
+            id="toggleCustomerPassword"
+            aria-label="Tampilkan password"
+        >
+            <svg id="customerEyeIcon"
+                 viewBox="0 0 24 24"
+                 width="20"
+                 height="20"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="1.8"
+                 stroke-linecap="round"
+                 stroke-linejoin="round">
+
+                <path d="M3 3l18 18"/>
+                <path d="M10.6 10.6a2 2 0 002.8 2.8"/>
+                <path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a15 15 0 01-3 3.8"/>
+                <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
+
+            </svg>
+        </button>
+
+    </div>
+</label>
+
 
 
                     <button type="submit" class="auth-button">
@@ -180,5 +213,35 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
 
 </div>
 
+<script>
+const customerPassword = document.getElementById("customerPassword");
+const toggleCustomerPassword = document.getElementById("toggleCustomerPassword");
+const customerEyeIcon = document.getElementById("customerEyeIcon");
+
+toggleCustomerPassword.addEventListener("click", function () {
+
+    if (customerPassword.type === "password") {
+
+        customerPassword.type = "text";
+
+        customerEyeIcon.innerHTML = `
+            <path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/>
+            <circle cx="12" cy="12" r="3"/>
+        `;
+
+    } else {
+
+        customerPassword.type = "password";
+
+        customerEyeIcon.innerHTML = `
+            <path d="M3 3l18 18"/>
+            <path d="M10.6 10.6a2 2 0 002.8 2.8"/>
+            <path d="M9.9 5.2A10.8 10.8 0 0112 5c6.4 0 10 7 10 7a15 15 0 01-3 3.8"/>
+            <path d="M6.2 6.2C3.5 8 2 12 2 12s3.6 7 10 7c1.2 0 2.3-.2 3.3-.6"/>
+        `;
+    }
+});
+</script>
 </body>
 </html>
+
