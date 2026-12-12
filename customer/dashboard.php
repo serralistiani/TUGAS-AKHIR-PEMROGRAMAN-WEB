@@ -9,6 +9,18 @@ if (!isset($_SESSION['customer_id'])) {
 }
 
 $nama = $_SESSION['customer_name'] ?? "Customer";
+
+require __DIR__ . '/../config/database.php';
+
+$stmt = $pdo->prepare("
+    SELECT l.nama AS layanan, l.harga, p.tanggal, p.jam, p.status
+    FROM pesanan p
+    JOIN layanan l ON l.id = p.layanan_id
+    WHERE p.customer_id = ?
+    ORDER BY p.tanggal DESC, p.jam DESC
+");
+$stmt->execute([$_SESSION['customer_id']]);
+$riwayat = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -25,6 +37,80 @@ $nama = $_SESSION['customer_name'] ?? "Customer";
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../assets/css/home.css?v=6">
+
+    <style>
+        .riwayat-list {
+            max-width: 760px;
+            margin: 0 auto;
+            display: grid;
+            gap: 12px;
+        }
+
+        .riwayat-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            background: white;
+            padding: 16px 20px;
+            border-radius: 16px;
+            border: 1px solid #f3dde3;
+            box-shadow: 0 4px 14px rgba(117, 67, 77, 0.06);
+        }
+
+        .riwayat-item h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 18px;
+            color: #75434d;
+            margin-bottom: 4px;
+        }
+
+        .riwayat-item p {
+            font-size: 12px;
+            color: #94616c;
+        }
+
+        .riwayat-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .riwayat-pending {
+            background: #fff4d6;
+            color: #a07818;
+        }
+
+        .riwayat-dikonfirmasi {
+            background: #e3efff;
+            color: #3466a8;
+        }
+
+        .riwayat-selesai {
+            background: #e5f6ea;
+            color: #2f7a4a;
+        }
+
+        .riwayat-dibatalkan {
+            background: #fdecef;
+            color: #b0374f;
+        }
+
+        .riwayat-kosong {
+            text-align: center;
+            font-size: 13px;
+            color: #94616c;
+        }
+
+        @media (max-width: 600px) {
+            .riwayat-item {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+    </style>
 </head>
 
 <body>
@@ -294,6 +380,36 @@ $nama = $_SESSION['customer_name'] ?? "Customer";
                         Book Now
                     </a>
                 </div>
+
+            </section>
+
+
+            <section class="naile-services" id="my-bookings">
+
+                <div class="naile-section-heading">
+                    <h2>My Bookings</h2>
+                    <p>Your appointment history and status.</p>
+                </div>
+
+                <?php if (!$riwayat): ?>
+                    <p class="riwayat-kosong">You have no bookings yet.</p>
+                <?php else: ?>
+                    <div class="riwayat-list">
+                        <?php foreach ($riwayat as $row): ?>
+                            <div class="riwayat-item">
+                                <div>
+                                    <h3><?= htmlspecialchars($row['layanan']) ?></h3>
+                                    <p>
+                                        <?= date('d M Y', strtotime($row['tanggal'])) ?>
+                                        · <?= substr($row['jam'], 0, 5) ?>
+                                        · Rp<?= number_format($row['harga'], 0, ',', '.') ?>
+                                    </p>
+                                </div>
+                                <span class="riwayat-badge riwayat-<?= strtolower($row['status']) ?>"><?= $row['status'] ?></span>
+                            </div>
+                        <?php endforeach; ?>
+                    </div>
+                <?php endif; ?>
 
             </section>
 
