@@ -4,7 +4,7 @@
 Proyek akhir mata kuliah Pemrograman Web.
 1. Nama: Serra Listiani 
    NIM: 25076109
-2. Nama: :Lindung Hingga wini
+2. Nama: :Lindung Hingga Wini
    Nim: 25076091
       
 ## Sketsa UI
