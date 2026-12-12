@@ -13,16 +13,22 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && in_array($_POST['status'] ?? '', $da
 }
 
 $cari = trim($_GET['cari'] ?? '');
+$filterStatus = $_GET['status'] ?? '';
+
+if (!in_array($filterStatus, $daftarStatus)) {
+    $filterStatus = '';
+}
 
 $stmt = $pdo->prepare("
     SELECT p.id, p.nama, p.telepon, l.nama AS layanan,
            p.tanggal, p.jam, p.catatan, p.status
     FROM pesanan p
     JOIN layanan l ON l.id = p.layanan_id
-    WHERE p.nama ILIKE ? OR p.telepon ILIKE ?
+    WHERE (p.nama ILIKE ? OR p.telepon ILIKE ?)
+      AND (? = '' OR p.status = ?)
     ORDER BY p.tanggal DESC, p.jam DESC
 ");
-$stmt->execute(['%' . $cari . '%', '%' . $cari . '%']);
+$stmt->execute(['%' . $cari . '%', '%' . $cari . '%', $filterStatus, $filterStatus]);
 $pesanan = $stmt->fetchAll();
 ?>
 
@@ -169,6 +175,15 @@ $pesanan = $stmt->fetchAll();
             border-radius: 10px;
             font: 12px Poppins, sans-serif;
             color: #70404d;
+        }
+
+        .search-form select {
+            padding: 10px 12px;
+            border: 1px solid #ecd3da;
+            border-radius: 10px;
+            font: 12px Poppins, sans-serif;
+            color: #70404d;
+            background: white;
         }
 
         .search-form input:focus {
@@ -324,8 +339,13 @@ $pesanan = $stmt->fetchAll();
                 padding: 15px;
             }
 
-            .search-form,
-            .search-form input {
+            .search-form {
+                width: 100%;
+                flex-wrap: wrap;
+            }
+
+            .search-form input,
+            .search-form select {
                 width: 100%;
             }
         }
@@ -390,15 +410,25 @@ $pesanan = $stmt->fetchAll();
 
                 <form method="GET" class="search-form">
                     <input type="text" name="cari" placeholder="Cari nama atau nomor telepon..." value="<?= htmlspecialchars($cari) ?>">
+                    <select name="status">
+                        <option value="">Semua Status</option>
+                        <?php foreach ($daftarStatus as $status): ?>
+                            <option value="<?= $status ?>" <?= $status == $filterStatus ? 'selected' : '' ?>><?= $status ?></option>
+                        <?php endforeach; ?>
+                    </select>
                     <button type="submit">Cari</button>
-                    <?php if ($cari != ''): ?>
+                    <?php if ($cari != '' || $filterStatus != ''): ?>
                         <a href="pesanan.php">Reset</a>
                     <?php endif; ?>
                 </form>
             </div>
 
-            <?php if ($cari != ''): ?>
-                <p class="search-info">Ditemukan <?= count($pesanan) ?> pesanan untuk "<?= htmlspecialchars($cari) ?>".</p>
+            <?php if ($cari != '' || $filterStatus != ''): ?>
+                <p class="search-info">
+                    Ditemukan <?= count($pesanan) ?> pesanan
+                    <?php if ($cari != ''): ?>untuk "<?= htmlspecialchars($cari) ?>"<?php endif; ?>
+                    <?php if ($filterStatus != ''): ?>dengan status <?= $filterStatus ?><?php endif; ?>.
+                </p>
             <?php endif; ?>
 
             <div class="table-wrapper">
@@ -422,7 +452,7 @@ $pesanan = $stmt->fetchAll();
                         <?php if (!$pesanan): ?>
                             <tr>
                                 <td colspan="8" class="empty">
-                                    <?= $cari != '' ? 'Pesanan tidak ditemukan.' : 'Belum ada pesanan.' ?>
+                                    <?= ($cari != '' || $filterStatus != '') ? 'Pesanan tidak ditemukan.' : 'Belum ada pesanan.' ?>
                                 </td>
                             </tr>
                         <?php endif; ?>
