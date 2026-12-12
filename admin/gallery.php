@@ -1,5 +1,8 @@
 <?php
 require __DIR__ . '/../config/auth.php';
+require __DIR__ . '/../config/database.php';
+
+date_default_timezone_set('Asia/Jakarta');
 
 $galeri = [
     ["file" => "02-nail-art.jpg", "judul" => "Nail Art", "keterangan" => "Desain kuku kreatif dan elegan."],
@@ -7,6 +10,67 @@ $galeri = [
     ["file" => "04-pedicure.jpg", "judul" => "Pedicure", "keterangan" => "Perawatan kuku kaki yang nyaman."],
     ["file" => "05-eyelash.jpg", "judul" => "Eyelash", "keterangan" => "Extension bulu mata natural."],
 ];
+
+$daftarKategori = [
+    "nail-art" => "Nail Art",
+    "manicure" => "Manicure",
+    "pedicure" => "Pedicure",
+    "eyelash"  => "Eyelash",
+];
+
+$pesan = "";
+$error = "";
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && ($_POST['aksi'] ?? '') == 'upload') {
+    $judul    = trim($_POST['judul'] ?? '');
+    $kategori = $_POST['kategori'] ?? '';
+    $file     = $_FILES['foto'] ?? null;
+
+    $tipeBoleh = ['image/jpeg', 'image/png', 'image/webp'];
+
+    if ($judul == '' || !isset($daftarKategori[$kategori])) {
+        $error = "Judul dan kategori wajib diisi.";
+    } elseif (!$file || $file['error'] != UPLOAD_ERR_OK) {
+        $error = "Pilih foto yang akan di-upload (maksimal 2 MB).";
+    } elseif ($file['size'] > 2 * 1024 * 1024) {
+        $error = "Ukuran foto maksimal 2 MB.";
+    } else {
+        $info = getimagesize($file['tmp_name']);
+        $tipe = $info['mime'] ?? '';
+
+        if (!in_array($tipe, $tipeBoleh)) {
+            $error = "Format foto harus JPG, PNG, atau WEBP.";
+        } else {
+            $data = file_get_contents($file['tmp_name']);
+
+            $stmt = $pdo->prepare("INSERT INTO galeri (judul, kategori, tipe, data) VALUES (?, ?, ?, ?)");
+            $stmt->bindValue(1, $judul);
+            $stmt->bindValue(2, $kategori);
+            $stmt->bindValue(3, $tipe);
+            $stmt->bindValue(4, $data, PDO::PARAM_LOB);
+            $stmt->execute();
+
+            header('Location: gallery.php?pesan=upload');
+            exit;
+        }
+    }
+}
+
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && ($_POST['aksi'] ?? '') == 'hapus') {
+    $stmt = $pdo->prepare("DELETE FROM galeri WHERE id = ?");
+    $stmt->execute([(int) ($_POST['id'] ?? 0)]);
+
+    header('Location: gallery.php?pesan=hapus');
+    exit;
+}
+
+if (($_GET['pesan'] ?? '') == 'upload') {
+    $pesan = "Foto berhasil di-upload.";
+} elseif (($_GET['pesan'] ?? '') == 'hapus') {
+    $pesan = "Foto berhasil dihapus.";
+}
+
+$fotoUpload = $pdo->query("SELECT id, judul, kategori, created_at FROM galeri ORDER BY id DESC")->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -180,6 +244,101 @@ $galeri = [
             color: #a58a90;
         }
 
+        .alert {
+            padding: 12px 16px;
+            border-radius: 12px;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+
+        .alert-sukses {
+            background: #eaf7ee;
+            color: #2f7a4a;
+        }
+
+        .alert-error {
+            background: #fdecef;
+            color: #b0374f;
+        }
+
+        .section-gap {
+            margin-top: 25px;
+        }
+
+        .upload-form {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr 1.4fr auto;
+            gap: 12px;
+            align-items: end;
+            margin-bottom: 25px;
+            padding: 18px;
+            background: #fffafb;
+            border: 1px dashed #e7c3cd;
+            border-radius: 14px;
+        }
+
+        .upload-form label {
+            display: block;
+            font-size: 11px;
+            color: #a58a90;
+            margin-bottom: 6px;
+        }
+
+        .upload-form input,
+        .upload-form select {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #ecd3da;
+            border-radius: 10px;
+            font: 12px Poppins, sans-serif;
+            color: #70404d;
+            background: white;
+        }
+
+        .btn {
+            padding: 11px 18px;
+            border: none;
+            border-radius: 10px;
+            background: #c8758c;
+            color: white;
+            font: 500 12px Poppins, sans-serif;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn:hover {
+            background: #a95770;
+        }
+
+        .btn-hapus {
+            margin-top: 10px;
+            padding: 7px 12px;
+            background: #f6e3e8;
+            color: #a3455d;
+            font-size: 11px;
+        }
+
+        .btn-hapus:hover {
+            background: #ecc6d0;
+        }
+
+        .badge-kategori {
+            display: inline-block;
+            font-size: 10px;
+            padding: 3px 10px;
+            border-radius: 20px;
+            background: #fdf1f4;
+            color: #a3455d;
+            margin-bottom: 4px;
+        }
+
+        .empty {
+            text-align: center;
+            padding: 30px;
+            color: #a58a90;
+            font-size: 13px;
+        }
+
         footer {
             text-align: center;
             padding: 25px;
@@ -206,6 +365,10 @@ $galeri = [
 
             .content {
                 padding: 15px;
+            }
+
+            .upload-form {
+                grid-template-columns: 1fr;
             }
 
             .gallery-grid {
@@ -287,6 +450,71 @@ $galeri = [
                     </div>
                 <?php endforeach; ?>
             </div>
+
+        </section>
+
+        <section class="content section-gap">
+
+            <div class="content-header">
+                <h2>Galeri Karya ♡</h2>
+                <span class="jumlah"><?= count($fotoUpload) ?> foto</span>
+            </div>
+
+            <?php if ($pesan): ?>
+                <div class="alert alert-sukses"><?= $pesan ?></div>
+            <?php endif; ?>
+
+            <?php if ($error): ?>
+                <div class="alert alert-error"><?= $error ?></div>
+            <?php endif; ?>
+
+            <form method="POST" enctype="multipart/form-data" class="upload-form">
+                <input type="hidden" name="aksi" value="upload">
+
+                <div>
+                    <label>Judul Foto</label>
+                    <input type="text" name="judul" placeholder="Contoh: Pink Floral" maxlength="80" required>
+                </div>
+
+                <div>
+                    <label>Kategori</label>
+                    <select name="kategori" required>
+                        <?php foreach ($daftarKategori as $kode => $label): ?>
+                            <option value="<?= $kode ?>"><?= $label ?></option>
+                        <?php endforeach; ?>
+                    </select>
+                </div>
+
+                <div>
+                    <label>Foto (JPG/PNG/WEBP, maks 2 MB)</label>
+                    <input type="file" name="foto" accept="image/jpeg,image/png,image/webp" required>
+                </div>
+
+                <button type="submit" class="btn">Upload</button>
+            </form>
+
+            <?php if (!$fotoUpload): ?>
+                <p class="empty">Belum ada foto yang di-upload.</p>
+            <?php else: ?>
+                <div class="gallery-grid">
+                    <?php foreach ($fotoUpload as $foto): ?>
+                        <div class="gallery-card">
+                            <img src="../foto.php?id=<?= $foto['id'] ?>" alt="<?= htmlspecialchars($foto['judul']) ?>">
+                            <div class="gallery-info">
+                                <span class="badge-kategori"><?= $daftarKategori[$foto['kategori']] ?? $foto['kategori'] ?></span>
+                                <h3><?= htmlspecialchars($foto['judul']) ?></h3>
+                                <p><?= date('d-m-Y', strtotime($foto['created_at'])) ?></p>
+
+                                <form method="POST" onsubmit="return confirm('Hapus foto ini?')">
+                                    <input type="hidden" name="aksi" value="hapus">
+                                    <input type="hidden" name="id" value="<?= $foto['id'] ?>">
+                                    <button type="submit" class="btn btn-hapus">Hapus</button>
+                                </form>
+                            </div>
+                        </div>
+                    <?php endforeach; ?>
+                </div>
+            <?php endif; ?>
 
         </section>
 
