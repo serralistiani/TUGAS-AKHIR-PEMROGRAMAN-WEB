@@ -4,6 +4,14 @@ require __DIR__ . '/../config/database.php';
 
 $daftarStatus = ['Pending', 'Dikonfirmasi', 'Selesai', 'Dibatalkan'];
 
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && ($_POST['aksi'] ?? '') == 'hapus') {
+    $stmt = $pdo->prepare("DELETE FROM pesanan WHERE id = ?");
+    $stmt->execute([(int) ($_POST['id'] ?? 0)]);
+
+    header('Location: pesanan.php?pesan=hapus');
+    exit;
+}
+
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && in_array($_POST['status'] ?? '', $daftarStatus)) {
     $stmt = $pdo->prepare("UPDATE pesanan SET status = ? WHERE id = ?");
     $stmt->execute([$_POST['status'], (int) $_POST['id']]);
@@ -304,6 +312,29 @@ $pesanan = $stmt->fetchAll();
     background: #a95770;
 }
 
+.hapus-form button {
+    padding: 8px 12px;
+    border: none;
+    border-radius: 8px;
+    background: #f6e3e8;
+    color: #a3455d;
+    font: 500 11px Poppins, sans-serif;
+    cursor: pointer;
+}
+
+.hapus-form button:hover {
+    background: #ecc6d0;
+}
+
+.alert-sukses {
+    background: #eaf7ee;
+    color: #2f7a4a;
+    padding: 12px 16px;
+    border-radius: 12px;
+    font-size: 13px;
+    margin-bottom: 15px;
+}
+
         .empty {
             text-align: center;
             padding: 30px;
@@ -423,6 +454,10 @@ $pesanan = $stmt->fetchAll();
                 </form>
             </div>
 
+            <?php if (($_GET['pesan'] ?? '') == 'hapus'): ?>
+                <div class="alert-sukses">Pesanan berhasil dihapus.</div>
+            <?php endif; ?>
+
             <?php if ($cari != '' || $filterStatus != ''): ?>
                 <p class="search-info">
                     Ditemukan <?= count($pesanan) ?> pesanan
@@ -444,6 +479,7 @@ $pesanan = $stmt->fetchAll();
                             <th>Jam</th>
                             <th>Catatan</th>
                             <th>Status</th>
+                            <th>Aksi</th>
                         </tr>
                     </thead>
 
@@ -451,7 +487,7 @@ $pesanan = $stmt->fetchAll();
 
                         <?php if (!$pesanan): ?>
                             <tr>
-                                <td colspan="8" class="empty">
+                                <td colspan="9" class="empty">
                                     <?= ($cari != '' || $filterStatus != '') ? 'Pesanan tidak ditemukan.' : 'Belum ada pesanan.' ?>
                                 </td>
                             </tr>
@@ -491,6 +527,13 @@ $pesanan = $stmt->fetchAll();
 
            </form>
           </td>
+                                <td>
+                                    <form method="POST" class="hapus-form" onsubmit="return confirm('Hapus pesanan <?= htmlspecialchars(addslashes($row['nama'])) ?>?')">
+                                        <input type="hidden" name="aksi" value="hapus">
+                                        <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                                        <button type="submit">Hapus</button>
+                                    </form>
+                                </td>
            </tr>
              <?php endforeach; ?>
 
