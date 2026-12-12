@@ -37,6 +37,21 @@ $gallery = [
     // EYELASH
     ["file" => "eyelash/eyelash-01.jpg", "category" => "eyelash", "title" => "Natural Lashes"],
 ];
+
+require __DIR__ . '/../config/database.php';
+
+$fotoBaru = [];
+$hasil = $pdo->query("SELECT id, judul, kategori FROM galeri ORDER BY id DESC")->fetchAll();
+
+foreach ($hasil as $foto) {
+    $fotoBaru[] = [
+        "src" => "../foto.php?id=" . $foto['id'],
+        "category" => $foto['kategori'],
+        "title" => $foto['judul'],
+    ];
+}
+
+$gallery = array_merge($fotoBaru, $gallery);
 ?>
 
 <!DOCTYPE html>
@@ -569,7 +584,7 @@ $gallery = [
                          data-index="<?= $index ?>">
 
                         <img
-                            src="../assets/images/gallery/<?= htmlspecialchars($item['file']) ?>"
+                            src="<?= htmlspecialchars($item['src'] ?? '../assets/images/gallery/' . $item['file']) ?>"
                             alt="<?= htmlspecialchars($item['title']) ?>"
                             loading="lazy"
                         >
