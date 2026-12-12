@@ -14,6 +14,14 @@ $totalPendapatan = $pdo->query("
     JOIN layanan l ON l.id = p.layanan_id
     WHERE p.status = 'Selesai'
 ")->fetchColumn();
+
+$pesananTerbaru = $pdo->query("
+    SELECT p.nama, l.nama AS layanan, p.tanggal, p.jam, p.status
+    FROM pesanan p
+    JOIN layanan l ON l.id = p.layanan_id
+    ORDER BY p.created_at DESC
+    LIMIT 5
+")->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -230,6 +238,91 @@ $totalPendapatan = $pdo->query("
             background: #f4d6df;
         }
 
+        .recent-box {
+            background: white;
+            padding: 24px;
+            border-radius: 16px;
+            border: 1px solid #f8e8ec;
+            box-shadow: 0 4px 15px #70404d0d;
+            margin-bottom: 28px;
+        }
+
+        .recent-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .recent-header h3 {
+            font-size: 18px;
+        }
+
+        .recent-header a {
+            font-size: 12px;
+            color: #c8758c;
+            text-decoration: none;
+        }
+
+        .recent-table {
+            overflow-x: auto;
+        }
+
+        .recent-table table {
+            width: 100%;
+            min-width: 520px;
+            border-collapse: collapse;
+            font-size: 12px;
+        }
+
+        .recent-table th {
+            text-align: left;
+            color: #a17b84;
+            font-weight: 500;
+            padding: 10px 12px;
+            border-bottom: 1px solid #f5e8eb;
+        }
+
+        .recent-table td {
+            padding: 12px;
+            border-bottom: 1px solid #f9eef1;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 11px;
+            font-weight: 500;
+        }
+
+        .badge-pending {
+            background: #fff4d6;
+            color: #a07818;
+        }
+
+        .badge-dikonfirmasi {
+            background: #e3efff;
+            color: #3466a8;
+        }
+
+        .badge-selesai {
+            background: #e5f6ea;
+            color: #2f7a4a;
+        }
+
+        .badge-dibatalkan {
+            background: #fdecef;
+            color: #b0374f;
+        }
+
+        .recent-empty {
+            text-align: center;
+            padding: 20px;
+            color: #b58d96;
+            font-size: 12px;
+        }
+
         footer {
             text-align: center;
             padding: 25px;
@@ -395,6 +488,40 @@ $totalPendapatan = $pdo->query("
 
 </section>
 
+
+        <section class="recent-box">
+            <div class="recent-header">
+                <h3>Pesanan Terbaru ♡</h3>
+                <a href="pesanan.php">Lihat semua →</a>
+            </div>
+
+            <?php if (!$pesananTerbaru): ?>
+                <p class="recent-empty">Belum ada pesanan.</p>
+            <?php else: ?>
+                <div class="recent-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Nama</th>
+                                <th>Layanan</th>
+                                <th>Jadwal</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <?php foreach ($pesananTerbaru as $row): ?>
+                                <tr>
+                                    <td><?= htmlspecialchars($row['nama']) ?></td>
+                                    <td><?= htmlspecialchars($row['layanan']) ?></td>
+                                    <td><?= date('d-m-Y', strtotime($row['tanggal'])) ?>, <?= substr($row['jam'], 0, 5) ?></td>
+                                    <td><span class="badge badge-<?= strtolower($row['status']) ?>"><?= $row['status'] ?></span></td>
+                                </tr>
+                            <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                </div>
+            <?php endif; ?>
+        </section>
 
         <!-- BOTTOM SECTION -->
         <section class="bottom">
