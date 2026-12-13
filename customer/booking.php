@@ -622,6 +622,7 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
     <a href="dashboard.php">Home</a>
     <a href="services.php">Services</a>
     <a href="gallery.php">Gallery</a>
+    <a href="review.php">Reviews</a>
     <a href="booking.php" class="active">Booking</a>
     <a href="about.php">About</a>
 

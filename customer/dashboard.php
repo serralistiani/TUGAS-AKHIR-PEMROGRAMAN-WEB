@@ -9,6 +9,33 @@ if (!isset($_SESSION['customer_id'])) {
 }
 
 $nama = $_SESSION['customer_name'] ?? "Customer";
+// Menghubungkan database Supabase
+require_once __DIR__ . '/../config/database.php';
+
+// Mengambil 3 review terbaru yang sudah disetujui
+$reviews = [];
+
+try {
+    $queryReviews = "
+        SELECT
+            r.rating,
+            r.komentar,
+            r.created_at,
+            r.foto,
+            c.nama AS nama_customer
+        FROM reviews r
+        JOIN customers c ON c.id = r.customer_id
+        WHERE r.status = 'Disetujui'
+        ORDER BY r.created_at DESC
+        LIMIT 3
+    ";
+
+    $stmtReviews = $pdo->query($queryReviews);
+    $reviews = $stmtReviews->fetchAll(PDO::FETCH_ASSOC);
+
+} catch (PDOException $e) {
+    $reviews = [];
+}
 
 require __DIR__ . '/../config/database.php';
 ?>
@@ -32,25 +59,162 @@ require __DIR__ . '/../config/database.php';
 
     <style>
 
+/* CUSTOMER REVIEWS */
+.customer-reviews {
+    padding: 75px 7%;
+    text-align: center;
+}
+
+.review-subtitle {
+    color: #98717d;
+    margin-top: 10px;
+    margin-bottom: 35px;
+}
+
+
+.review-card {
+    background: rgba(255, 245, 248, 0.95);
+    border: 1px solid #f1d5de;
+    border-radius: 20px;
+    padding: 25px;
+    text-align: left;
+    box-shadow: 0 7px 22px rgba(158, 91, 108, 0.10);
+    transition: 0.3s;
+    flex: 0 1 350px;
+    max-width: 100%;
+    box-sizing: border-box;
+}
+
+.review-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(158, 91, 108, 0.16);
+}
+
+.review-stars {
+    color: #e5ad55;
+    font-size: 20px;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.review-customer {
+    color: #8e5267;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.review-service {
+    color: #a7838e;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.review-comment {
+    color: #765c65;
+    font-size: 14px;
+    line-height: 1.8;
+    min-height: 75px;
+    overflow-wrap: anywhere;
+}
+
+.review-date {
+    color: #ad8c96;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+.review-photo {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 13px;
+    margin-top: 15px;
+}
+
+.review-empty {
+    color: #98717d;
+    padding: 30px;
+    background: #fff5f8;
+    border-radius: 15px;
+}
+
+.review-button {
+    display: inline-block;
+    margin-top: 35px;
+    padding: 13px 30px;
+    border-radius: 30px;
+    background: #c77d96;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.review-button:hover {
+    background: #a85e79;
+}
+
+@media (max-width: 768px) {
+    .review-grid {
+        flex-direction: column;
+        align-items: center;
+    }
+
+    .review-card {
+        width: 100%;
+        max-width: 400px;
+    }
+
+    .customer-reviews {
+        padding: 50px 6%;
+    }
+}
+
+/* ==============================
+   PROFILE & LOGOUT NAVBAR
+============================== */
+
+
+/* PROFILE ICON */
 .profile-dropdown {
     position: relative;
+    display: flex;
+    align-items: center;
+    margin: 0 5px;
+    flex-shrink: 0;
 }
 
 .profile-btn {
-    cursor: pointer;
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fbe8ed;
+    color: #b87586;
+    font-size: 19px;
+    text-decoration: none;
+    transition: 0.3s ease;
 }
 
+.profile-btn:hover {
+    background: #f3d4dd;
+}
+
+/* PROFILE DROPDOWN */
 .profile-content {
     display: none;
     position: absolute;
-    top: 100%;
+    top: calc(100% + 10px);
     right: 0;
-    min-width: 160px;
+    min-width: 165px;
     background: #fff;
     border-radius: 12px;
     box-shadow: 0 5px 18px #00000018;
     padding: 8px;
-    z-index: 100;
+    z-index: 1000;
 }
 
 .profile-content a {
@@ -65,24 +229,142 @@ require __DIR__ . '/../config/database.php';
     background: #fbe8ed;
 }
 
-.profile-dropdown:hover .profile-content {
+.profile-dropdown:hover .profile-content,
+.profile-dropdown:focus-within .profile-content {
     display: block;
 }
-.profile-btn {
-    width: 38px;
-    height: 38px;
-    display: flex;
+
+/* LOGOUT BUTTON */
+
+.booking-menu > a.logout-btn {
+    display: inline-flex;
     align-items: center;
     justify-content: center;
-    border-radius: 50%;
-    background: #fbe8ed;
-    color: #b87586;
-    font-size: 18px;
+    padding: 10px 24px;
+    min-width: unset;
+    border-radius: 50px;
+    background: #c9788d;
+    color: #fff;
+    font-size: 15px;
     text-decoration: none;
+    white-space: nowrap;
+    border: none;
+    transition: 0.3s;
 }
 
-.profile-btn:hover {
-    background: #f3d4dd;
+.booking-menu > a.logout-btn:hover {
+    background: #b9657b;
+    color: #fff;
+    border: none;
+    padding: 10px 24px;
+}
+/* CUSTOMER REVIEWS */
+.customer-reviews {
+    padding: 75px 7%;
+    text-align: center;
+}
+
+.review-subtitle {
+    color: #98717d;
+    margin-top: 10px;
+    margin-bottom: 35px;
+}
+
+.review-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 25px;
+    margin-top: 35px;
+}
+
+.review-card {
+    background: rgba(255, 245, 248, 0.95);
+    border: 1px solid #f1d5de;
+    border-radius: 20px;
+    padding: 25px;
+    text-align: left;
+    box-shadow: 0 7px 22px rgba(158, 91, 108, 0.10);
+    transition: 0.3s;
+}
+
+.review-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 12px 25px rgba(158, 91, 108, 0.16);
+}
+
+.review-stars {
+    color: #e5ad55;
+    font-size: 20px;
+    letter-spacing: 3px;
+    margin-bottom: 15px;
+}
+
+.review-customer {
+    color: #8e5267;
+    font-family: 'Playfair Display', serif;
+    font-size: 20px;
+    margin-bottom: 8px;
+}
+
+.review-service {
+    color: #a7838e;
+    font-size: 12px;
+    margin-bottom: 12px;
+}
+
+.review-comment {
+    color: #765c65;
+    font-size: 14px;
+    line-height: 1.8;
+    min-height: 75px;
+    overflow-wrap: anywhere;
+}
+
+.review-date {
+    color: #ad8c96;
+    font-size: 11px;
+    margin-top: 15px;
+}
+
+.review-photo {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+    border-radius: 13px;
+    margin-top: 15px;
+}
+
+.review-empty {
+    color: #98717d;
+    padding: 30px;
+    background: #fff5f8;
+    border-radius: 15px;
+}
+
+.review-button {
+    display: inline-block;
+    margin-top: 35px;
+    padding: 13px 30px;
+    border-radius: 30px;
+    background: #c77d96;
+    color: white;
+    text-decoration: none;
+    font-size: 14px;
+    transition: 0.3s;
+}
+
+.review-button:hover {
+    background: #a85e79;
+}
+
+@media (max-width: 768px) {
+    .review-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .customer-reviews {
+        padding: 50px 6%;
+    }
 }
 
     </style>
@@ -104,6 +386,7 @@ require __DIR__ . '/../config/database.php';
         <div class="decoration sparkle-two">♡</div>
 
 
+
 <!-- NAVBAR -->
 <nav class="booking-navbar">
 
@@ -122,25 +405,27 @@ require __DIR__ . '/../config/database.php';
         <a href="dashboard.php" class="active">Home</a>
         <a href="services.php">Services</a>
         <a href="gallery.php">Gallery</a>
+        <a href="review.php">Reviews</a>
         <a href="booking.php">Booking</a>
         <a href="about.php">About</a>
 
-<div class="profile-dropdown">
-    <a href="#" class="profile-btn" title="My Account">
-        <i class="fa-regular fa-user"></i>
-    </a>
+        <div class="profile-dropdown">
+            <a href="#" class="profile-btn" title="My Account">
+                <i class="fa-regular fa-user"></i>
+            </a>
 
-    <div class="profile-content">
-        <a href="my_profile.php">My Profile</a>
-        <a href="my_bookings.php">My Bookings</a>
-    </div>
-</div>
+            <div class="profile-content">
+                <a href="my_profile.php">My Profile</a>
+                <a href="my_bookings.php">My Bookings</a>
+            </div>
+        </div>
 
-        <a href="logout.php" class="logout-btn">Logout</a>
+       <a href="logout.php" class="logout-btn">
+    Logout
+</a>
     </div>
 
 </nav>
-
 
 
         <main>
@@ -353,6 +638,85 @@ require __DIR__ . '/../config/database.php';
 
             </section>
 
+<!-- CUSTOMER REVIEWS -->
+<section class="customer-reviews" id="reviews">
+
+    <div class="naile-section-heading">
+
+        <h2>Words of Love ♡</h2>
+
+        <p class="review-subtitle">
+            See what our lovely customers say about their
+            experience at Nailé Beauty Studio.
+        </p>
+
+    </div>
+
+    <?php if (!empty($reviews)): ?>
+
+        <div class="review-grid">
+
+            <?php foreach ($reviews as $review): ?>
+
+                <div class="review-card">
+
+                    <div class="review-stars">
+                        <?php
+                        echo str_repeat('★', (int)$review['rating']);
+                        echo str_repeat('☆', 5 - (int)$review['rating']);
+                        ?>
+                    </div>
+
+                    <h3 class="review-customer">
+                        <?php
+                        echo htmlspecialchars($review['nama_customer']);
+                        ?>
+                    </h3>
+
+                    <p class="review-comment">
+                        "<?php
+                        echo htmlspecialchars($review['komentar']);
+                        ?>"
+                    </p>
+
+                    <?php if (!empty($review['foto'])): ?>
+
+                        <img
+                            src="../<?php echo htmlspecialchars($review['foto']); ?>"
+                            alt="Customer Review"
+                            class="review-photo"
+                        >
+
+                    <?php endif; ?>
+
+                    <p class="review-date">
+                        <?php
+                        echo date(
+                            'd M Y',
+                            strtotime($review['created_at'])
+                        );
+                        ?>
+                    </p>
+
+                </div>
+
+            <?php endforeach; ?>
+
+        </div>
+
+    <?php else: ?>
+
+        <div class="review-empty">
+            <p>♡ No customer reviews yet. Be the first to share your experience!</p>
+        </div>
+
+    <?php endif; ?>
+
+    <a href="review.php" class="review-button">
+        See All Customer Reviews ♡
+    </a>
+
+</section>
 
             <!-- BOOKING -->
             <section class="naile-services" id="booking">

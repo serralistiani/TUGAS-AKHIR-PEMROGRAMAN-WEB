@@ -71,7 +71,7 @@ $gallery = array_merge($fotoBaru, $gallery);
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    
+
     <style>
         * {
             margin: 0;
@@ -575,6 +575,7 @@ $gallery = array_merge($fotoBaru, $gallery);
     <a href="dashboard.php">Home</a>
     <a href="services.php">Services</a>
     <a href="gallery.php" class="active">Gallery</a>
+    <a href="review.php">Reviews</a>
     <a href="booking.php">Booking</a>
     <a href="about.php">About</a>
 

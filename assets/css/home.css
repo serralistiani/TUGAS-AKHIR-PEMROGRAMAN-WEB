@@ -115,15 +115,19 @@ a {
 
 /* ---------- NAVBAR (sama dengan Booking) ---------- */
 
+
+/* NAVBAR DASHBOARD */
 .booking-navbar {
     min-height: 95px;
     padding: 15px 5%;
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 25px;
     background: rgba(255, 247, 248, 0.8);
     position: relative;
     z-index: 3;
+    box-sizing: border-box;
 }
 
 .booking-logo {
@@ -136,6 +140,7 @@ a {
     line-height: 1.1;
     color: #784451;
     text-decoration: none;
+    flex-shrink: 0;
 }
 
 .booking-logo .logo-bow {
@@ -146,63 +151,80 @@ a {
 }
 
 .booking-menu {
+    margin-left: auto;
     display: flex;
     align-items: center;
-    gap: 28px;
+    justify-content: flex-end;
+    gap: 27px;
 }
 
-.booking-menu a {
+.booking-menu > a:not(.logout-btn) {
     color: #70434d;
     font-size: 13px;
+    text-decoration: none;
+    white-space: nowrap;
     transition: 0.3s;
 }
 
-.booking-menu a:hover,
-.booking-menu a.active {
+.booking-menu > a:not(.logout-btn):hover,
+.booking-menu > a:not(.logout-btn).active {
     color: #c46d83;
     border-bottom: 2px solid #c46d83;
     padding-bottom: 6px;
 }
-.booking-menu .logout-btn {
+
+/* PROFILE */
+.booking-menu .profile-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin: 0;
+}
+
+.booking-menu .profile-btn {
+    width: 44px;
+    height: 44px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fbe8ed;
+    color: #b87586;
+    font-size: 19px;
+    text-decoration: none;
+    border: none;
+    padding: 0;
+}
+
+.booking-menu .profile-btn:hover {
+    background: #f3d4dd;
+    border: none;
+    padding: 0;
+}
+
+/* LOGOUT */
+.booking-menu > a.logout-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 14px 30px;
+    min-width: 130px;
+    border-radius: 50px;
     background: #c9788d;
     color: #fff;
-    padding: 14px 30px;
-    border-radius: 50px;
-    border: none;
+    font-size: 15px;
     text-decoration: none;
+    white-space: nowrap;
+    border: none;
     transition: 0.3s;
 }
 
-.booking-menu .logout-btn:hover {
+.booking-menu > a.logout-btn:hover {
     background: #b9657b;
     color: #fff;
-    border-bottom: none;
-    padding-bottom: 14px;
-}
-
-.booking-menu a.booking-now {
-    background: #c9788d;
-    color: white;
-    padding: 11px 23px;
-    border-radius: 30px;
-    border-bottom: none;
-}
-
-.booking-menu a.booking-now:hover {
-    background: #ad5e75;
-    color: white;
-    padding-bottom: 11px;
-}
-
-.booking-user {
-    color: #70434d;
-    font-size: 13px;
-    font-weight: 500;
-}
-
-main {
-    position: relative;
-    z-index: 1;
+    border: none;
+    padding: 14px 30px;
 }
 
 /* ---------- HERO ---------- */
@@ -531,6 +553,7 @@ main {
 
 /* ---------- RESPONSIVE ---------- */
 
+
 @media (max-width: 1050px) {
 
     .naile-service-grid {
@@ -645,4 +668,16 @@ main {
     .naile-button-primary {
         width: 100%;
     }
+}
+/* Menghilangkan outline saat link diklik menggunakan mouse */
+.booking-menu a:focus:not(:focus-visible) {
+    outline: none;
+    box-shadow: none;
+}
+
+/* Tampilan fokus saat menggunakan keyboard */
+.booking-menu a:focus-visible {
+    outline: 2px solid #d58ba2;
+    outline-offset: 5px;
+    border-radius: 4px;
 }

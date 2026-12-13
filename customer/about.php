@@ -556,6 +556,7 @@ if (!isset($_SESSION['customer_id'])) {
     <a href="dashboard.php">Home</a>
     <a href="services.php">Services</a>
     <a href="gallery.php">Gallery</a>
+    <a href="review.php">Reviews</a>
     <a href="booking.php">Booking</a>
     <a href="about.php" class="active">About</a>
 

@@ -439,6 +439,7 @@ $nama = $_SESSION["customer_name"] ?? "Customer";
     <a href="dashboard.php">Home</a>
     <a href="services.php" class="active">Services</a>
     <a href="gallery.php">Gallery</a>
+    <a href="review.php">Reviews</a>
     <a href="booking.php">Booking</a>
     <a href="about.php">About</a>
 
