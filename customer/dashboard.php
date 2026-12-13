@@ -11,16 +11,6 @@ if (!isset($_SESSION['customer_id'])) {
 $nama = $_SESSION['customer_name'] ?? "Customer";
 
 require __DIR__ . '/../config/database.php';
-
-$stmt = $pdo->prepare("
-    SELECT l.nama AS layanan, l.harga, p.tanggal, p.jam, p.status
-    FROM pesanan p
-    JOIN layanan l ON l.id = p.layanan_id
-    WHERE p.customer_id = ?
-    ORDER BY p.tanggal DESC, p.jam DESC
-");
-$stmt->execute([$_SESSION['customer_id']]);
-$riwayat = $stmt->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -33,83 +23,68 @@ $riwayat = $stmt->fetchAll();
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet"
+     href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,500;0,600;1,500;1,600&display=swap" rel="stylesheet">
 
     <link rel="stylesheet" href="../assets/css/home.css?v=6">
 
     <style>
-        .riwayat-list {
-            max-width: 760px;
-            margin: 0 auto;
-            display: grid;
-            gap: 12px;
-        }
 
-        .riwayat-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            background: white;
-            padding: 16px 20px;
-            border-radius: 16px;
-            border: 1px solid #f3dde3;
-            box-shadow: 0 4px 14px rgba(117, 67, 77, 0.06);
-        }
+.profile-dropdown {
+    position: relative;
+}
 
-        .riwayat-item h3 {
-            font-family: 'Playfair Display', serif;
-            font-size: 18px;
-            color: #75434d;
-            margin-bottom: 4px;
-        }
+.profile-btn {
+    cursor: pointer;
+}
 
-        .riwayat-item p {
-            font-size: 12px;
-            color: #94616c;
-        }
+.profile-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 160px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px #00000018;
+    padding: 8px;
+    z-index: 100;
+}
 
-        .riwayat-badge {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 500;
-            white-space: nowrap;
-        }
+.profile-content a {
+    display: block;
+    padding: 11px 14px;
+    color: #70434d;
+    text-decoration: none;
+    border-radius: 8px;
+}
 
-        .riwayat-pending {
-            background: #fff4d6;
-            color: #a07818;
-        }
+.profile-content a:hover {
+    background: #fbe8ed;
+}
 
-        .riwayat-dikonfirmasi {
-            background: #e3efff;
-            color: #3466a8;
-        }
+.profile-dropdown:hover .profile-content {
+    display: block;
+}
+.profile-btn {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fbe8ed;
+    color: #b87586;
+    font-size: 18px;
+    text-decoration: none;
+}
 
-        .riwayat-selesai {
-            background: #e5f6ea;
-            color: #2f7a4a;
-        }
+.profile-btn:hover {
+    background: #f3d4dd;
+}
 
-        .riwayat-dibatalkan {
-            background: #fdecef;
-            color: #b0374f;
-        }
-
-        .riwayat-kosong {
-            text-align: center;
-            font-size: 13px;
-            color: #94616c;
-        }
-
-        @media (max-width: 600px) {
-            .riwayat-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-        }
     </style>
 </head>
 
@@ -129,29 +104,43 @@ $riwayat = $stmt->fetchAll();
         <div class="decoration sparkle-two">♡</div>
 
 
-        <!-- NAVBAR -->
-        <nav class="booking-navbar">
+<!-- NAVBAR -->
+<nav class="booking-navbar">
 
-           <a href="dashboard.php" class="booking-logo">
-    <img src="../assets/images/about/nailé-ribbon.png"
-         alt="Nailé Bow"
-         class="logo-bow">
+    <a href="dashboard.php" class="booking-logo">
+        <img src="../assets/images/about/nailé-ribbon.png"
+             alt="Nailé Bow"
+             class="logo-bow">
 
-    <span>
-        Nailé<br>
-        Beauty Studio
-    </span>
-</a>    <div class="booking-menu">
-                <a href="dashboard.php" class="active">Home</a>
-                <a href="services.php">Services</a>
-                <a href="gallery.php">Gallery</a>
-                <a href="booking.php">Booking</a>
-                <a href="about.php">About</a>
-               <a href="logout.php" class="logout-btn">Logout</a>
-            </div>
+        <span>
+            Nailé<br>
+            Beauty Studio
+        </span>
+    </a>
 
-        </nav>
-        
+    <div class="booking-menu">
+        <a href="dashboard.php" class="active">Home</a>
+        <a href="services.php">Services</a>
+        <a href="gallery.php">Gallery</a>
+        <a href="booking.php">Booking</a>
+        <a href="about.php">About</a>
+
+<div class="profile-dropdown">
+    <a href="#" class="profile-btn" title="My Account">
+        <i class="fa-regular fa-user"></i>
+    </a>
+
+    <div class="profile-content">
+        <a href="my_profile.php">My Profile</a>
+        <a href="my_bookings.php">My Bookings</a>
+    </div>
+</div>
+
+        <a href="logout.php" class="logout-btn">Logout</a>
+    </div>
+
+</nav>
+
 
 
         <main>
@@ -382,37 +371,6 @@ $riwayat = $stmt->fetchAll();
                 </div>
 
             </section>
-
-
-            <section class="naile-services" id="my-bookings">
-
-                <div class="naile-section-heading">
-                    <h2>My Bookings</h2>
-                    <p>Your appointment history and status.</p>
-                </div>
-
-                <?php if (!$riwayat): ?>
-                    <p class="riwayat-kosong">You have no bookings yet.</p>
-                <?php else: ?>
-                    <div class="riwayat-list">
-                        <?php foreach ($riwayat as $row): ?>
-                            <div class="riwayat-item">
-                                <div>
-                                    <h3><?= htmlspecialchars($row['layanan']) ?></h3>
-                                    <p>
-                                        <?= date('d M Y', strtotime($row['tanggal'])) ?>
-                                        · <?= substr($row['jam'], 0, 5) ?>
-                                        · Rp<?= number_format($row['harga'], 0, ',', '.') ?>
-                                    </p>
-                                </div>
-                                <span class="riwayat-badge riwayat-<?= strtolower($row['status']) ?>"><?= $row['status'] ?></span>
-                            </div>
-                        <?php endforeach; ?>
-                    </div>
-                <?php endif; ?>
-
-            </section>
-
 
             <!-- ABOUT -->
             <section class="naile-services" id="about">

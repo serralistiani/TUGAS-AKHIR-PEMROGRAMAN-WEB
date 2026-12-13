@@ -8,15 +8,26 @@ $totalPesanan = $pdo->query("SELECT COUNT(*) FROM pesanan")->fetchColumn();
 $totalPelanggan = $pdo->query("SELECT COUNT(*) FROM customers")->fetchColumn();
 $totalPending = $pdo->query("SELECT COUNT(*) FROM pesanan WHERE status = 'Pending'")->fetchColumn();
 
+$totalDibayar = $pdo->query("
+    SELECT COUNT(*) FROM pesanan
+    WHERE status_pembayaran = 'Sudah Dibayar'
+")->fetchColumn();
+
+$totalBelumDibayar = $pdo->query("
+    SELECT COUNT(*) FROM pesanan
+    WHERE status_pembayaran = 'Belum Dibayar'
+")->fetchColumn();
+
 $totalPendapatan = $pdo->query("
     SELECT COALESCE(SUM(l.harga), 0)
     FROM pesanan p
     JOIN layanan l ON l.id = p.layanan_id
-    WHERE p.status = 'Selesai'
+    WHERE p.status_pembayaran = 'Sudah Dibayar'
 ")->fetchColumn();
 
 $pesananTerbaru = $pdo->query("
-    SELECT p.nama, l.nama AS layanan, p.tanggal, p.jam, p.status
+    SELECT p.nama, l.nama AS layanan, p.tanggal, p.jam,
+           p.status, p.status_pembayaran
     FROM pesanan p
     JOIN layanan l ON l.id = p.layanan_id
     ORDER BY p.created_at DESC
@@ -483,8 +494,26 @@ $pesananTerbaru = $pdo->query("
         </div>
         <h3>Total Pendapatan</h3>
         <h2>Rp<?= number_format($totalPendapatan, 0, ',', '.') ?></h2>
-        <p>Dari pesanan berstatus selesai</p>
+        <p>Dari pembayaran yang sudah dikonfirmasi</p>
     </div>
+    
+    <div class="card">
+    <div class="card-icon">
+        <i data-lucide="wallet"></i>
+    </div>
+    <h3>Sudah Dibayar</h3>
+    <h2><?= number_format($totalDibayar) ?></h2>
+    <p>Pesanan yang pembayarannya sudah dikonfirmasi</p>
+</div>
+
+<div class="card">
+    <div class="card-icon">
+        <i data-lucide="clock"></i>
+    </div>
+    <h3>Belum Dibayar</h3>
+    <h2><?= number_format($totalBelumDibayar) ?></h2>
+    <p>Pesanan yang belum melakukan pembayaran</p>
+</div>
 
 </section>
 
@@ -500,14 +529,15 @@ $pesananTerbaru = $pdo->query("
             <?php else: ?>
                 <div class="recent-table">
                     <table>
-                        <thead>
-                            <tr>
-                                <th>Nama</th>
-                                <th>Layanan</th>
-                                <th>Jadwal</th>
-                                <th>Status</th>
-                            </tr>
-                        </thead>
+ <thead>
+    <tr>
+        <th>Nama</th>
+        <th>Layanan</th>
+        <th>Jadwal</th>
+        <th>Status</th>
+        <th>Pembayaran</th>
+    </tr>
+</thead>
                         <tbody>
                             <?php foreach ($pesananTerbaru as $row): ?>
                                 <tr>
@@ -515,6 +545,11 @@ $pesananTerbaru = $pdo->query("
                                     <td><?= htmlspecialchars($row['layanan']) ?></td>
                                     <td><?= date('d-m-Y', strtotime($row['tanggal'])) ?>, <?= substr($row['jam'], 0, 5) ?></td>
                                     <td><span class="badge badge-<?= strtolower($row['status']) ?>"><?= $row['status'] ?></span></td>
+                                    <td>
+    <span class="badge <?= $row['status_pembayaran'] == 'Sudah Dibayar' ? 'badge-selesai' : 'badge-pending' ?>">
+        <?= htmlspecialchars($row['status_pembayaran']) ?>
+    </span>
+</td>
                                 </tr>
                             <?php endforeach; ?>
                         </tbody>

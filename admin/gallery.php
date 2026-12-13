@@ -1,4 +1,3 @@
-
 <?php
 require __DIR__ . '/../config/auth.php';
 require __DIR__ . '/../config/database.php';
@@ -428,11 +427,6 @@ $fotoUpload = $pdo->query(
             margin-top: 30px;
         }
 
-        .content {
-            margin-left: 245px;
-            padding: 35px;
-        }
-
         .header h1 {
             font-family: 'Playfair Display', serif;
             font-size: 30px;
@@ -687,90 +681,7 @@ $fotoUpload = $pdo->query(
             © 2026 Nailé Beauty Studio. All Rights Reserved.
         </footer>
 
-        <nav class="menu">
-            <a href="dashboard.php">
-                <i data-lucide="layout-dashboard"></i>
-                <span>Dashboard</span>
-            </a>
-
-            <a href="pesanan.php">
-                <i data-lucide="calendar-check"></i>
-                <span>Pesanan</span>
-            </a>
-
-            <a href="layanan.php">
-                <i data-lucide="sparkles"></i>
-                <span>Layanan</span>
-            </a>
-
-            <a href="gallery.php" class="active">
-                <i data-lucide="images"></i>
-                <span>Gallery</span>
-            </a>
-
-            <a href="pelanggan.php">
-                <i data-lucide="users"></i>
-                <span>Pelanggan</span>
-            </a>
-
-            <a href="laporan.php">
-                <i data-lucide="file-text"></i>
-                <span>Laporan</span>
-            </a>
-
-            <a href="logout.php" class="logout">
-                <i data-lucide="log-out"></i>
-                <span>Logout</span>
-            </a>
-        </nav>
-    </aside>
-
     <main class="content">
-
-        <div class="header">
-            <h1>Gallery</h1>
-            <p>Kelola dan lihat koleksi hasil layanan Nailé Beauty Studio.</p>
-        </div>
-
-        <section class="gallery-container">
-            <h2>Koleksi Gallery</h2>
-
-            <div class="gallery-grid">
-
-                <div class="gallery-card">
-                    <img src="../assets/images/02-nail-art.jpg" alt="Nail Art">
-                    <div class="gallery-info">
-                        <h3>Nail Art</h3>
-                        <p>Koleksi desain nail art cantik dan kreatif untuk memperindah kuku.</p>
-                    </div>
-                </div>
-
-                <div class="gallery-card">
-                    <img src="../assets/images/03-manicure.jpg" alt="Manicure">
-                    <div class="gallery-info">
-                        <h3>Manicure</h3>
-                        <p>Perawatan kuku tangan agar terlihat bersih, sehat, dan terawat.</p>
-                    </div>
-                </div>
-
-                <div class="gallery-card">
-                    <img src="../assets/images/04-pedicure.jpg" alt="Pedicure">
-                    <div class="gallery-info">
-                        <h3>Pedicure</h3>
-                        <p>Perawatan kuku kaki untuk memberikan kenyamanan dan keindahan.</p>
-                    </div>
-                </div>
-
-                <div class="gallery-card">
-                    <img src="../assets/images/05-eyelash.jpg" alt="Eyelash">
-                    <div class="gallery-info">
-                        <h3>Eyelash</h3>
-                        <p>Berbagai hasil pemasangan bulu mata untuk tampilan yang menawan.</p>
-                    </div>
-                </div>
-
-            </div>
-        </section>
 
     </main>
 

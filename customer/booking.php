@@ -18,11 +18,14 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $tanggal = trim($_POST["tanggal"] ?? "");
     $jam     = trim($_POST["jam"] ?? "");
     $catatan = trim($_POST["catatan"] ?? "");
+    $metodePembayaran = trim($_POST["metode_pembayaran"] ?? "");
 
     $jamTersedia = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
 
-    if (!$nama || !$telepon || !$layanan || !$tanggal || !$jam) {
-        $pesan = "Mohon lengkapi semua data booking.";
+    if (!$nama || !$telepon || !$layanan || !$tanggal || !$jam || !$metodePembayaran) {
+    $pesan = "Mohon lengkapi semua data booking.";
+} elseif (!in_array($metodePembayaran, ["Transfer Bank", "QRIS", "Tunai"])) {
+    $pesan = "Metode pembayaran tidak valid.";
     } elseif ($tanggal < date("Y-m-d")) {
         $pesan = "Tanggal booking tidak boleh tanggal yang sudah lewat.";
     } elseif (!in_array($jam, $jamTersedia)) {
@@ -37,14 +40,25 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
             if (!$layananId) {
                 $pesan = "Layanan tidak ditemukan.";
             } else {
-                // Simpan pesanan atas nama customer yang sedang login
-                $stmt = $pdo->prepare(
-                    "INSERT INTO pesanan (customer_id, layanan_id, nama, telepon, tanggal, jam, catatan)
-                     VALUES (?, ?, ?, ?, ?, ?, ?)"
-                );
-                $stmt->execute([$_SESSION['customer_id'], $layananId, $nama, $telepon, $tanggal, $jam, $catatan]);
 
-                $pesan = "Booking berhasil dibuat! Terima kasih, " . htmlspecialchars($nama) . ".";
+// Simpan pesanan atas nama customer yang sedang login
+$stmt = $pdo->prepare(
+    "INSERT INTO pesanan
+    (customer_id, layanan_id, nama, telepon, tanggal, jam, catatan, metode_pembayaran)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
+);
+
+$stmt->execute([
+    $_SESSION['customer_id'],
+    $layananId,
+    $nama,
+    $telepon,
+    $tanggal,
+    $jam,
+    $catatan,
+    $metodePembayaran
+]);
+$pesan = "Booking berhasil dibuat! Terima kasih, " . htmlspecialchars($nama) . ".";
             }
         } catch (PDOException $e) {
             // Kode 23505 = data kembar (jadwal sudah dibooking orang lain)
@@ -714,6 +728,15 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 
                     <input type="tel" name="telepon" placeholder="Phone Number" value="<?= htmlspecialchars($teleponCustomer) ?>" required
                         style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
+                    <select name="metode_pembayaran" required
+                       style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit; color:#70434d;">
+
+                        <option value="">Select Payment Method</option>
+                        <option value="Transfer Bank">Transfer Bank</option>
+                        <option value="QRIS">QRIS</option>
+                        <option value="Tunai">Tunai (Bayar di Studio)</option>
+
+                   </select>
 
                     <input type="text" name="catatan" placeholder="Additional Notes (Optional)"
                         style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">

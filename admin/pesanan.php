@@ -1,9 +1,13 @@
+
 <?php
 require __DIR__ . '/../config/auth.php';
 require __DIR__ . '/../config/database.php';
 
+// Daftar status
 $daftarStatus = ['Pending', 'Dikonfirmasi', 'Selesai', 'Dibatalkan'];
+$daftarPembayaran = ['Belum Dibayar', 'Menunggu Verifikasi', 'Sudah Dibayar', 'Ditolak'];
 
+// HAPUS PESANAN
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && ($_POST['aksi'] ?? '') == 'hapus') {
     $stmt = $pdo->prepare("DELETE FROM pesanan WHERE id = ?");
     $stmt->execute([(int) ($_POST['id'] ?? 0)]);
@@ -12,6 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && ($_POST['aksi'] ?? '') == 'hapus') {
     exit;
 }
 
+// UPDATE STATUS PESANAN
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && in_array($_POST['status'] ?? '', $daftarStatus)) {
     $stmt = $pdo->prepare("UPDATE pesanan SET status = ? WHERE id = ?");
     $stmt->execute([$_POST['status'], (int) $_POST['id']]);
@@ -20,6 +25,33 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && in_array($_POST['status'] ?? '', $da
     exit;
 }
 
+// UPDATE STATUS PEMBAYARAN
+if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['status_pembayaran'])) {
+    $statusBayar = $_POST['status_pembayaran'];
+
+    if (in_array($statusBayar, $daftarPembayaran)) {
+        $stmt = $pdo->prepare("
+            UPDATE pesanan
+            SET status_pembayaran = ?,
+                tanggal_pembayaran = CASE
+                    WHEN ? = 'Sudah Dibayar' THEN NOW()
+                    ELSE tanggal_pembayaran
+                END
+            WHERE id = ?
+        ");
+
+        $stmt->execute([
+            $statusBayar,
+            $statusBayar,
+            (int) $_POST['id']
+        ]);
+    }
+
+    header('Location: pesanan.php');
+    exit;
+}
+
+// PENCARIAN DAN FILTER
 $cari = trim($_GET['cari'] ?? '');
 $filterStatus = $_GET['status'] ?? '';
 
@@ -27,16 +59,26 @@ if (!in_array($filterStatus, $daftarStatus)) {
     $filterStatus = '';
 }
 
+// AMBIL DATA PESANAN
 $stmt = $pdo->prepare("
     SELECT p.id, p.nama, p.telepon, l.nama AS layanan,
-           p.tanggal, p.jam, p.catatan, p.status
+           p.tanggal, p.jam, p.catatan, p.status,
+           p.metode_pembayaran, p.status_pembayaran,
+           p.bukti_pembayaran
     FROM pesanan p
     JOIN layanan l ON l.id = p.layanan_id
     WHERE (p.nama ILIKE ? OR p.telepon ILIKE ?)
       AND (? = '' OR p.status = ?)
     ORDER BY p.tanggal DESC, p.jam DESC
 ");
-$stmt->execute(['%' . $cari . '%', '%' . $cari . '%', $filterStatus, $filterStatus]);
+
+$stmt->execute([
+    '%' . $cari . '%',
+    '%' . $cari . '%',
+    $filterStatus,
+    $filterStatus
+]);
+
 $pesanan = $stmt->fetchAll();
 ?>
 
@@ -468,77 +510,111 @@ $pesanan = $stmt->fetchAll();
 
             <div class="table-wrapper">
 
-                <table>
-                    <thead>
-                        <tr>
-                            <th>No</th>
-                            <th>Nama Pelanggan</th>
-                            <th>Telepon</th>
-                            <th>Layanan</th>
-                            <th>Tanggal</th>
-                            <th>Jam</th>
-                            <th>Catatan</th>
-                            <th>Status</th>
-                            <th>Aksi</th>
-                        </tr>
-                    </thead>
+                
+<table>
+    <thead>
+        <tr>
+            <th>No</th>
+            <th>Nama Pelanggan</th>
+            <th>Telepon</th>
+            <th>Layanan</th>
+            <th>Tanggal</th>
+            <th>Jam</th>
+            <th>Catatan</th>
+            <th>Status</th>
+            <th>Metode Pembayaran</th>
+            <th>Status Pembayaran</th>
+            <th>Bukti Pembayaran</th>
+            <th>Aksi</th>
+        </tr>
+    </thead>
 
-                    <tbody>
+    <tbody>
+        <?php if (!$pesanan): ?>
+            <tr>
+                <td colspan="12" class="empty">
+                    <?= ($cari != '' || $filterStatus != '') ? 'Pesanan tidak ditemukan.' : 'Belum ada pesanan.' ?>
+                </td>
+            </tr>
+        <?php endif; ?>
 
-                        <?php if (!$pesanan): ?>
-                            <tr>
-                                <td colspan="9" class="empty">
-                                    <?= ($cari != '' || $filterStatus != '') ? 'Pesanan tidak ditemukan.' : 'Belum ada pesanan.' ?>
-                                </td>
-                            </tr>
-                        <?php endif; ?>
+        <?php foreach ($pesanan as $i => $row): ?>
+            <tr>
+                <td><?= $i + 1 ?></td>
+                <td><?= htmlspecialchars($row['nama']) ?></td>
+                <td><?= htmlspecialchars($row['telepon']) ?></td>
+                <td><?= htmlspecialchars($row['layanan']) ?></td>
+                <td><?= date('d-m-Y', strtotime($row['tanggal'])) ?></td>
+                <td><?= substr($row['jam'], 0, 5) ?></td>
+                <td><?= htmlspecialchars($row['catatan'] ?? '') ?></td>
 
-                        <?php foreach ($pesanan as $i => $row): ?>
-                            <tr>
-                                <td><?= $i + 1 ?></td>
+                <!-- STATUS PESANAN -->
+                <td>
+                    <form method="POST" class="status-form">
+                        <input type="hidden" name="id" value="<?= $row['id'] ?>">
 
-                                <td><?= htmlspecialchars($row['nama']) ?></td>
+                        <select name="status" class="status-select">
+                            <?php foreach ($daftarStatus as $status): ?>
+                                <option value="<?= $status ?>"
+                                    <?= $status == $row['status'] ? 'selected' : '' ?>>
+                                    <?= $status ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
 
-                                <td><?= htmlspecialchars($row['telepon']) ?></td>
+                        <button type="submit">Simpan</button>
+                    </form>
+                </td>
 
-                                <td><?= htmlspecialchars($row['layanan']) ?></td>
+                <!-- METODE PEMBAYARAN -->
+                <td>
+                    <?= htmlspecialchars($row['metode_pembayaran'] ?? '-') ?>
+                </td>
 
-                                <td><?= date('d-m-Y', strtotime($row['tanggal'])) ?></td>
+                <!-- STATUS PEMBAYARAN -->
+                <td>
+                    <form method="POST" class="status-form">
+                        <input type="hidden" name="id" value="<?= $row['id'] ?>">
 
-                                <td><?= substr($row['jam'], 0, 5) ?></td>
+                        <select name="status_pembayaran">
+                            <?php foreach ($daftarPembayaran as $statusBayar): ?>
+                                <option value="<?= $statusBayar ?>"
+                                    <?= $statusBayar == ($row['status_pembayaran'] ?? 'Belum Dibayar') ? 'selected' : '' ?>>
+                                    <?= $statusBayar ?>
+                                </option>
+                            <?php endforeach; ?>
+                        </select>
 
-                                <td><?= htmlspecialchars($row['catatan'] ?? '') ?></td>
+                        <button type="submit">Simpan</button>
+                    </form>
+                </td>
 
-                                <td>
-                                    <form method="POST" class="status-form">
+                <!-- BUKTI PEMBAYARAN -->
+                <td>
+                    <?php if (!empty($row['bukti_pembayaran'])): ?>
+                        <a href="../<?= htmlspecialchars($row['bukti_pembayaran']) ?>" target="_blank">
+                            Lihat Bukti
+                        </a>
+                    <?php else: ?>
+                        -
+                    <?php endif; ?>
+                </td>
 
-                                        <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                <!-- AKSI -->
+                <td>
+                    <form method="POST" class="hapus-form"
+                        onsubmit="return confirm('Hapus pesanan <?= htmlspecialchars(addslashes($row['nama'])) ?>?')">
 
-                                        
-<select name="status" class="status-select status-<?= strtolower($row['status']) ?>">
-    <?php foreach ($daftarStatus as $status): ?>
-        <option value="<?= $status ?>" <?= $status == $row['status'] ? 'selected' : '' ?>>
-            <?= $status ?>
-        </option>
-    <?php endforeach; ?>
-</select>
+                        <input type="hidden" name="aksi" value="hapus">
+                        <input type="hidden" name="id" value="<?= $row['id'] ?>">
 
-        <button type="submit">Simpan</button>
-
-           </form>
-          </td>
-                                <td>
-                                    <form method="POST" class="hapus-form" onsubmit="return confirm('Hapus pesanan <?= htmlspecialchars(addslashes($row['nama'])) ?>?')">
-                                        <input type="hidden" name="aksi" value="hapus">
-                                        <input type="hidden" name="id" value="<?= $row['id'] ?>">
-                                        <button type="submit">Hapus</button>
-                                    </form>
-                                </td>
-           </tr>
-             <?php endforeach; ?>
-
-                    </tbody>
-                </table>
+                        <button type="submit">Hapus</button>
+                    </form>
+                </td>
+            </tr>
+        <?php endforeach; ?>
+    </tbody>
+</table>
 
             </div>
         </section>
