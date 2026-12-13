@@ -27,24 +27,37 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && in_array($_POST['status'] ?? '', $da
 
 // UPDATE STATUS PEMBAYARAN
 if ($_SERVER['REQUEST_METHOD'] == 'POST' && isset($_POST['status_pembayaran'])) {
+
     $statusBayar = $_POST['status_pembayaran'];
+    $id = (int) $_POST['id'];
 
     if (in_array($statusBayar, $daftarPembayaran)) {
+
+        // Periksa bukti pembayaran
+        $stmt = $pdo->prepare("
+            SELECT bukti_pembayaran
+            FROM pesanan
+            WHERE id = ?
+        ");
+        $stmt->execute([$id]);
+        $bukti = $stmt->fetchColumn();
+
+        if ($statusBayar == 'Sudah Dibayar' && empty($bukti)) {
+            header('Location: pesanan.php?pesan=bukti_belum_ada');
+            exit;
+        }
+
         $stmt = $pdo->prepare("
             UPDATE pesanan
             SET status_pembayaran = ?,
                 tanggal_pembayaran = CASE
                     WHEN ? = 'Sudah Dibayar' THEN NOW()
-                    ELSE tanggal_pembayaran
+                    ELSE NULL
                 END
             WHERE id = ?
         ");
 
-        $stmt->execute([
-            $statusBayar,
-            $statusBayar,
-            (int) $_POST['id']
-        ]);
+        $stmt->execute([$statusBayar, $statusBayar, $id]);
     }
 
     header('Location: pesanan.php');
@@ -422,6 +435,26 @@ $pesanan = $stmt->fetchAll();
                 width: 100%;
             }
         }
+        .bukti-img {
+    width: 65px;
+    height: 65px;
+    object-fit: cover;
+    border-radius: 10px;
+    border: 2px solid #f2d5de;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.bukti-img:hover {
+    transform: scale(1.08);
+}
+
+.bukti-link {
+    color: #a95770;
+    text-decoration: none;
+    font-size: 11px;
+    font-weight: 500;
+}
     </style>
 </head>
 
@@ -499,6 +532,12 @@ $pesanan = $stmt->fetchAll();
             <?php if (($_GET['pesan'] ?? '') == 'hapus'): ?>
                 <div class="alert-sukses">Pesanan berhasil dihapus.</div>
             <?php endif; ?>
+
+            <?php if (($_GET['pesan'] ?? '') == 'bukti_belum_ada'): ?>
+    <div class="alert-sukses" style="background:#fdecef;color:#a3455d;">
+        Bukti pembayaran belum diunggah!
+    </div>
+<?php endif; ?>
 
             <?php if ($cari != '' || $filterStatus != ''): ?>
                 <p class="search-info">
@@ -589,16 +628,25 @@ $pesanan = $stmt->fetchAll();
                     </form>
                 </td>
 
-                <!-- BUKTI PEMBAYARAN -->
-                <td>
-                    <?php if (!empty($row['bukti_pembayaran'])): ?>
-                        <a href="../<?= htmlspecialchars($row['bukti_pembayaran']) ?>" target="_blank">
-                            Lihat Bukti
-                        </a>
-                    <?php else: ?>
-                        -
-                    <?php endif; ?>
-                </td>
+               <!-- BUKTI PEMBAYARAN -->
+<td>
+    <?php if (!empty($row['bukti_pembayaran'])): ?>
+
+        <a href="../<?= htmlspecialchars($row['bukti_pembayaran']) ?>"
+           target="_blank" class="bukti-link">
+
+            <img
+                src="../<?= htmlspecialchars($row['bukti_pembayaran']) ?>"
+                class="bukti-img"
+                alt="Bukti Pembayaran">
+
+            <br>Lihat Bukti
+        </a>
+
+    <?php else: ?>
+        <span style="color:#aaa;">Belum ada</span>
+    <?php endif; ?>
+</td>
 
                 <!-- AKSI -->
                 <td>

@@ -19,6 +19,7 @@ if (!isset($_SESSION['customer_id'])) {
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;1,500&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
 
@@ -418,6 +419,58 @@ if (!isset($_SESSION['customer_id'])) {
             margin-bottom: 8px;
         }
 
+/* PROFILE DROPDOWN */
+.about-menu .profile-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.about-menu .profile-btn {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fbe8ed;
+    color: #b87586;
+    font-size: 18px;
+    text-decoration: none;
+}
+
+.about-menu .profile-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 160px;
+    background: #fff;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px #00000018;
+    padding: 8px;
+    z-index: 9999;
+}
+
+.about-menu .profile-content a {
+    display: block;
+    padding: 11px 14px;
+    color: #70434d;
+    text-decoration: none;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.about-menu .profile-content a:hover {
+    background: #fbe8ed;
+}
+
+.about-menu .profile-dropdown:hover .profile-content,
+.about-menu .profile-dropdown:focus-within .profile-content {
+    display: block;
+}
+
+
         /* RESPONSIVE */
 
         @media (max-width: 850px) {
@@ -497,21 +550,29 @@ if (!isset($_SESSION['customer_id'])) {
     </span>
 </a>
 
-            <div class="about-menu">
+            
+<div class="about-menu">
 
-                <a href="dashboard.php">Home</a>
+    <a href="dashboard.php">Home</a>
+    <a href="services.php">Services</a>
+    <a href="gallery.php">Gallery</a>
+    <a href="booking.php">Booking</a>
+    <a href="about.php" class="active">About</a>
 
-                <a href="services.php">Services</a>
+    <div class="profile-dropdown">
+        <a href="#" class="profile-btn" title="My Account">
+            <i class="fa-regular fa-user"></i>
+        </a>
 
-                <a href="gallery.php">Gallery</a>
+        <div class="profile-content">
+            <a href="my_profile.php">My Profile</a>
+            <a href="my_bookings.php">My Bookings</a>
+        </div>
+    </div>
 
-                <a href="booking.php">Booking</a>
+    <a href="logout.php" class="booking-now">Logout</a>
 
-                <a href="about.php" class="active">About</a>
-
-                <a href="logout.php" class="booking-now">Logout</a>
-
-            </div>
+</div>
 
         </nav>
 

@@ -9,6 +9,75 @@ if (!isset($_SESSION['customer_id'])) {
 
 require __DIR__ . '/../config/database.php';
 
+$id = (int) ($_POST['id'] ?? 0);
+
+// PROSES UPLOAD BUKTI PEMBAYARAN
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && $id > 0) {
+
+    $stmt = $pdo->prepare("
+        SELECT id FROM pesanan
+        WHERE id = ? AND customer_id = ?
+    ");
+    $stmt->execute([$id, $_SESSION['customer_id']]);
+    $pesanan = $stmt->fetch();
+
+    if (!$pesanan) {
+        exit("Pesanan tidak ditemukan.");
+    }
+
+    if ($_FILES['bukti']['error'] !== UPLOAD_ERR_OK) {
+        exit("Silakan pilih bukti pembayaran yang valid.");
+    }
+
+    if ($_FILES['bukti']['size'] > 5 * 1024 * 1024) {
+        exit("Ukuran file maksimal 5 MB.");
+    }
+
+    $file = $_FILES['bukti']['tmp_name'];
+    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file);
+
+    $format = [
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/webp' => 'webp'
+    ];
+
+    if (!isset($format[$mime])) {
+        exit("Format harus JPG, PNG, atau WEBP.");
+    }
+
+    $folder = __DIR__ . '/../assets/images/';
+
+    if (!is_dir($folder)) {
+        mkdir($folder, 0755, true);
+    }
+
+    $namaFile = bin2hex(random_bytes(16)) . '.' . $format[$mime];
+
+    if (!move_uploaded_file($file, $folder . $namaFile)) {
+        exit("Gagal menyimpan bukti pembayaran.");
+    }
+
+    $path = 'assets/images/' . $namaFile;
+
+    $stmt = $pdo->prepare("
+        UPDATE pesanan
+        SET bukti_pembayaran = ?,
+            status_pembayaran = 'Menunggu Verifikasi'
+        WHERE id = ? AND customer_id = ?
+    ");
+
+    $stmt->execute([
+        $path,
+        $id,
+        $_SESSION['customer_id']
+    ]);
+
+    header("Location: my_bookings.php?sukses=1");
+    exit;
+}
+
+// AMBIL RIWAYAT BOOKING
 $stmt = $pdo->prepare("
     SELECT l.nama AS layanan, l.harga,
            p.id, p.tanggal, p.jam, p.status,
@@ -117,6 +186,32 @@ $riwayat = $stmt->fetchAll();
             border-radius: 20px;
             font-size: 13px;
         }
+        .form-upload {
+    margin-top: 12px;
+}
+
+.btn-kirim {
+    margin-top: 8px;
+    padding: 9px 18px;
+    border: none;
+    border-radius: 20px;
+    background: #80515f;
+    color: white;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.btn-kirim:hover {
+    background: #70434d;
+}
+
+.nama-file {
+    display: block;
+    margin-top: 7px;
+    font-size: 11px;
+    color: #94616c;
+}
 
         .btn-upload:hover {
             background: #ad5e75;
@@ -161,6 +256,59 @@ $riwayat = $stmt->fetchAll();
         .profile-dropdown:hover .profile-content {
             display: block;
         }
+        /* Background My Bookings */
+body {
+    background: #fff4f6 !important;
+}
+
+
+#my-bookings {
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    box-sizing: border-box;
+    padding: 70px 25px 100px;
+
+    background-image:
+        linear-gradient(rgba(255,255,255,0.12),
+                        rgba(255,255,255,0.12)),
+        url('../assets/images/profiles/profile-background.png');
+
+    background-size: 100% 100%;
+    background-position: center;
+    background-repeat: no-repeat;
+}
+
+
+/* IKON PROFILE */
+.booking-menu .profile-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.booking-menu .profile-dropdown .profile-btn {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fbe8ed;
+    color: #b87586;
+    font-size: 18px;
+    text-decoration: none;
+    padding: 0;
+    border: none;
+}
+
+.booking-menu .profile-dropdown .profile-btn:hover {
+    background: #f3d4dd;
+    color: #b87586;
+    border: none;
+    padding: 0;
+}
+
     </style>
 </head>
 
@@ -248,10 +396,32 @@ $riwayat = $stmt->fetchAll();
 
                             <?php if (empty($row['bukti_pembayaran']) || $row['status_pembayaran'] === 'Ditolak'): ?>
 
-                                <a class="btn-upload"
-                                   href="upload_bukti.php?id=<?= (int)$row['id'] ?>">
-                                    Upload Bukti Pembayaran
-                                </a>
+    <form action="my_bookings.php" method="POST"
+          enctype="multipart/form-data" class="form-upload">
+
+        <input type="hidden" name="id"
+               value="<?= (int)$row['id'] ?>">
+
+        <input type="file" name="bukti"
+               id="bukti<?= (int)$row['id'] ?>"
+               accept="image/jpeg,image/png,image/webp"
+               hidden required>
+
+        <button type="button" class="btn-upload"
+                onclick="document.getElementById('bukti<?= (int)$row['id'] ?>').click()">
+            <i class="fa-solid fa-camera"></i>
+            Pilih Bukti Pembayaran
+        </button>
+
+        <span class="nama-file"
+              id="nama<?= (int)$row['id'] ?>"></span>
+
+        <button type="submit" class="btn-kirim"
+                id="kirim<?= (int)$row['id'] ?>" hidden>
+            Kirim Bukti
+        </button>
+
+    </form>
 
                             <?php else: ?>
 
@@ -273,6 +443,24 @@ $riwayat = $stmt->fetchAll();
         <?php endif; ?>
 
     </section>
+<script>
+document.querySelectorAll('.form-upload input[type="file"]').forEach(input => {
 
+    input.addEventListener('change', function () {
+        const id = this.id.replace('bukti', '');
+        const namaFile = document.getElementById('nama' + id);
+        const tombolKirim = document.getElementById('kirim' + id);
+
+        if (this.files.length > 0) {
+            namaFile.textContent = this.files[0].name;
+            tombolKirim.hidden = false;
+        } else {
+            namaFile.textContent = '';
+            tombolKirim.hidden = true;
+        }
+    });
+
+});
+</script>
 </body>
 </html>
