@@ -34,8 +34,14 @@ $gallery = [
     ["file" => "pedicure/pedicure-04.jpg", "category" => "pedicure", "title" => "Natural Pedicure"],
     ["file" => "pedicure/pedicure-05.jpg", "category" => "pedicure", "title" => "Soft Pink Toes"],
 
-    // EYELASH
-    ["file" => "eyelash/eyelash-01.jpg", "category" => "eyelash", "title" => "Natural Lashes"],
+    
+// EYELASH
+["file" => "eyelash/classic-lash.jpg", "category" => "eyelash", "title" => "Classic Lash"],
+["file" => "eyelash/hybrid-lash.jpg", "category" => "eyelash", "title" => "Hybrid Lash"],
+["file" => "eyelash/volume-lash.jpg", "category" => "eyelash", "title" => "Volume Lash"],
+["file" => "eyelash/wispy-lash.jpg", "category" => "eyelash", "title" => "Wispy Lash"],
+["file" => "eyelash/doll-eye-lash.jpg", "category" => "eyelash", "title" => "Doll Eye Lash"],
+
 ];
 
 require __DIR__ . '/../config/database.php';

@@ -1,3 +1,4 @@
+
 <?php
 require __DIR__ . '/../config/auth.php';
 require __DIR__ . '/../config/database.php';
@@ -70,7 +71,10 @@ if (($_GET['pesan'] ?? '') == 'upload') {
     $pesan = "Foto berhasil dihapus.";
 }
 
-$fotoUpload = $pdo->query("SELECT id, judul, kategori, created_at FROM galeri ORDER BY id DESC")->fetchAll();
+$fotoUpload = $pdo->query(
+    "SELECT id, judul, kategori, created_at FROM galeri ORDER BY id DESC"
+)->fetchAll();
+
 ?>
 
 <!DOCTYPE html>
@@ -82,6 +86,8 @@ $fotoUpload = $pdo->query("SELECT id, judul, kategori, created_at FROM galeri OR
     <title>Gallery | Nailé Beauty Studio</title>
 
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@500;600&family=Poppins:wght@400;500;600&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+
 
     <script src="https://unpkg.com/lucide@latest"></script>
 
@@ -90,6 +96,7 @@ $fotoUpload = $pdo->query("SELECT id, judul, kategori, created_at FROM galeri OR
             margin: 0;
             padding: 0;
             box-sizing: border-box;
+
         }
 
         body {
@@ -367,7 +374,138 @@ $fotoUpload = $pdo->query("SELECT id, judul, kategori, created_at FROM galeri OR
                 padding: 15px;
             }
 
-            .upload-form {
+
+        }
+
+        body {
+            font-family: 'Poppins', sans-serif;
+            background: #fff9f6;
+            color: #493b3b;
+        }
+
+        .sidebar {
+            width: 245px;
+            height: 100vh;
+            background: #70404d;
+            color: white;
+            position: fixed;
+            padding: 30px 20px;
+        }
+
+        .logo {
+            font-family: 'Playfair Display', serif;
+            font-size: 27px;
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .logo span {
+            display: block;
+            font-family: 'Poppins', sans-serif;
+            font-size: 10px;
+            letter-spacing: 3px;
+        }
+
+        .menu a {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 15px;
+            margin-bottom: 8px;
+            color: #f8e6e9;
+            text-decoration: none;
+            border-radius: 10px;
+            font-size: 13px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: #c8758c;
+            color: white;
+        }
+
+        .logout {
+            margin-top: 30px;
+        }
+
+        .content {
+            margin-left: 245px;
+            padding: 35px;
+        }
+
+        .header h1 {
+            font-family: 'Playfair Display', serif;
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        .header p {
+            color: #9b8585;
+            font-size: 13px;
+        }
+
+        .gallery-container {
+            background: white;
+            padding: 25px;
+            margin-top: 30px;
+            border-radius: 18px;
+            box-shadow: 0 5px 20px rgba(112, 64, 77, .06);
+        }
+
+        .gallery-container h2 {
+            font-family: 'Playfair Display', serif;
+            font-size: 22px;
+            margin-bottom: 22px;
+        }
+
+        .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .gallery-card {
+            border: 1px solid #f4e4e7;
+            border-radius: 15px;
+            overflow: hidden;
+            background: #fffdfc;
+        }
+
+        .gallery-card img {
+            width: 100%;
+            height: 230px;
+            object-fit: cover;
+            display: block;
+        }
+
+        .gallery-info {
+            padding: 17px;
+        }
+
+        .gallery-info h3 {
+            font-family: 'Playfair Display', serif;
+            font-size: 19px;
+            margin-bottom: 7px;
+        }
+
+        .gallery-info p {
+            font-size: 12px;
+            color: #9b8585;
+            line-height: 1.7;
+        }
+
+        @media (max-width: 850px) {
+            .sidebar {
+                width: 190px;
+            }
+
+            .content {
+                margin-left: 190px;
+                padding: 25px;
+            }
+
+            .gallery-grid {
+
                 grid-template-columns: 1fr;
             }
 
@@ -380,12 +518,39 @@ $fotoUpload = $pdo->query("SELECT id, judul, kategori, created_at FROM galeri OR
                 height: 130px;
             }
         }
+
+        @media (max-width: 600px) {
+            .sidebar {
+                width: 65px;
+                padding: 20px 10px;
+            }
+
+            .logo {
+                font-size: 0;
+            }
+
+            .logo span,
+            .menu a span {
+                display: none;
+            }
+
+            .menu a {
+                justify-content: center;
+                padding: 13px 5px;
+            }
+
+            .content {
+                margin-left: 65px;
+                padding: 20px 12px;
+            }
+        }
     </style>
 </head>
 
 <body>
 
     <aside class="sidebar">
+
 
         <div class="brand">
             <h2>Nailé.</h2>
@@ -521,6 +686,91 @@ $fotoUpload = $pdo->query("SELECT id, judul, kategori, created_at FROM galeri OR
         <footer>
             © 2026 Nailé Beauty Studio. All Rights Reserved.
         </footer>
+
+        <nav class="menu">
+            <a href="dashboard.php">
+                <i data-lucide="layout-dashboard"></i>
+                <span>Dashboard</span>
+            </a>
+
+            <a href="pesanan.php">
+                <i data-lucide="calendar-check"></i>
+                <span>Pesanan</span>
+            </a>
+
+            <a href="layanan.php">
+                <i data-lucide="sparkles"></i>
+                <span>Layanan</span>
+            </a>
+
+            <a href="gallery.php" class="active">
+                <i data-lucide="images"></i>
+                <span>Gallery</span>
+            </a>
+
+            <a href="pelanggan.php">
+                <i data-lucide="users"></i>
+                <span>Pelanggan</span>
+            </a>
+
+            <a href="laporan.php">
+                <i data-lucide="file-text"></i>
+                <span>Laporan</span>
+            </a>
+
+            <a href="logout.php" class="logout">
+                <i data-lucide="log-out"></i>
+                <span>Logout</span>
+            </a>
+        </nav>
+    </aside>
+
+    <main class="content">
+
+        <div class="header">
+            <h1>Gallery</h1>
+            <p>Kelola dan lihat koleksi hasil layanan Nailé Beauty Studio.</p>
+        </div>
+
+        <section class="gallery-container">
+            <h2>Koleksi Gallery</h2>
+
+            <div class="gallery-grid">
+
+                <div class="gallery-card">
+                    <img src="../assets/images/02-nail-art.jpg" alt="Nail Art">
+                    <div class="gallery-info">
+                        <h3>Nail Art</h3>
+                        <p>Koleksi desain nail art cantik dan kreatif untuk memperindah kuku.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-card">
+                    <img src="../assets/images/03-manicure.jpg" alt="Manicure">
+                    <div class="gallery-info">
+                        <h3>Manicure</h3>
+                        <p>Perawatan kuku tangan agar terlihat bersih, sehat, dan terawat.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-card">
+                    <img src="../assets/images/04-pedicure.jpg" alt="Pedicure">
+                    <div class="gallery-info">
+                        <h3>Pedicure</h3>
+                        <p>Perawatan kuku kaki untuk memberikan kenyamanan dan keindahan.</p>
+                    </div>
+                </div>
+
+                <div class="gallery-card">
+                    <img src="../assets/images/05-eyelash.jpg" alt="Eyelash">
+                    <div class="gallery-info">
+                        <h3>Eyelash</h3>
+                        <p>Berbagai hasil pemasangan bulu mata untuk tampilan yang menawan.</p>
+                    </div>
+                </div>
+
+            </div>
+        </section>
 
     </main>
 
