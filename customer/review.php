@@ -206,7 +206,7 @@ $notifikasi = [
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
 
@@ -233,17 +233,67 @@ $notifikasi = [
 ============================== */
 
 body {
-    font-family: 'DM Sans', sans-serif;
+    font-family: 'Poppins', sans-serif;
     color: var(--text);
     background:
-        radial-gradient(ellipse at 10% 15%, rgba(246, 211, 221, .65), transparent 35%),
-        radial-gradient(ellipse at 90% 45%, rgba(255, 225, 231, .7), transparent 35%),
-        linear-gradient(135deg, #fff8f7, #fcebef, #fff9f6);
+        radial-gradient(ellipse at 8% 12%, rgba(247, 207, 220, .75), transparent 36%),
+        radial-gradient(ellipse at 90% 35%, rgba(255, 225, 232, .75), transparent 38%),
+        linear-gradient(135deg, #fff8f8 0%, #fce9ee 48%, #fffaf7 100%);
     background-attachment: fixed;
     line-height: 1.6;
     overflow-x: hidden;
+    isolation: isolate;
+    position: relative;
 }
 
+/* Gelombang pink bagian atas */
+body::before {
+    content: "";
+    position: fixed;
+    width: 120vw;
+    height: 58vh;
+    top: 18vh;
+    left: -15vw;
+    border-radius: 48% 52% 60% 40% / 45% 40% 60% 55%;
+    background: linear-gradient(
+        135deg,
+        rgba(246, 202, 216, .30),
+        rgba(255, 240, 243, .12),
+        rgba(255, 255, 255, .18)
+    );
+    transform: rotate(-9deg);
+    filter: blur(2px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Gelombang cream-pink bagian bawah */
+body::after {
+    content: "";
+    position: fixed;
+    width: 115vw;
+    height: 52vh;
+    right: -20vw;
+    bottom: -25vh;
+    border-radius: 55% 45% 35% 65% / 50% 55% 45% 50%;
+    background: linear-gradient(
+        120deg,
+        rgba(255, 255, 255, .25),
+        rgba(244, 195, 210, .28),
+        rgba(255, 239, 241, .15)
+    );
+    transform: rotate(-12deg);
+    filter: blur(3px);
+    pointer-events: none;
+    z-index: 0;
+}
+
+/* Pastikan konten berada di atas gelombang */
+.booking-navbar,
+.review-container {
+    position: relative;
+    z-index: 1;
+}
 /* ==============================
    NAVBAR NAILÉ
 ============================== */
@@ -255,7 +305,10 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 18px;
-    background: rgba(255, 247, 248, 0.9);
+    background: rgba(255, 248, 249, .82);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-bottom: 1px solid rgba(240, 220, 226, .65);
     position: relative;
     z-index: 10;
 }
@@ -850,53 +903,377 @@ body {
         font-size: 32px;
     }
 }
+/* HERO WORDS OF LOVE */
+.hero {
+    background: linear-gradient(
+        115deg,
+        rgba(250, 224, 233, .88),
+        rgba(255, 250, 248, .88)
+    );
+    backdrop-filter: blur(8px);
+    border: 1px solid rgba(242, 220, 226, .85);
+    box-shadow: 0 12px 35px rgba(184, 117, 134, .09);
+}
+
+/* KARTU RATING DAN REVIEW */
+.summary,
+.section {
+    background: rgba(255, 255, 255, .82);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border: 1px solid rgba(241, 220, 226, .85);
+    box-shadow: 0 10px 30px rgba(137, 82, 97, .07);
+}
+
+/* KARTU REVIEW */
+.review-card {
+    background: rgba(255, 248, 250, .88);
+}
+
+/* INPUT FORM */
+.review-form select,
+.review-form textarea,
+.review-form input[type="file"] {
+    background: rgba(255, 253, 253, .92);
+}
+
+/* JUDUL SECTION */
+.section-heading h2 {
+    font-family: 'Playfair Display', serif;
+}
+
+/* =================================
+   REVIEW PAGE - GALLERY STYLE
+================================= */
+
+body {
+    background: #fbe7eb;
+    color: #70434d;
+    min-height: 100vh;
+}
+
+.review-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 18px;
+    background:
+        radial-gradient(circle at 15% 35%, #fff7f8 0, transparent 30%),
+        radial-gradient(circle at 85% 65%, #f7cbd5 0, transparent 35%),
+        linear-gradient(135deg, #fff3f5, #f7d5dd, #fff0f2);
+    position: relative;
+    overflow: hidden;
+}
+
+.review-shell {
+    max-width: 1250px;
+    min-height: 100vh;
+    margin: auto;
+    background: rgba(255, 245, 247, 0.82);
+    border: 1px solid #f4d2da;
+    border-radius: 22px;
+    box-shadow: 0 8px 25px rgba(158, 91, 108, 0.15);
+    position: relative;
+    overflow: hidden;
+}
+
+/* WAVE */
+.wave {
+    position: absolute;
+    width: 120%;
+    height: 150px;
+    left: -10%;
+    border-radius: 50%;
+    background: rgba(244, 190, 204, 0.25);
+    pointer-events: none;
+}
+
+.wave-top {
+    top: 80px;
+    transform: rotate(-4deg);
+}
+
+.wave-bottom {
+    bottom: -90px;
+    background: rgba(238, 174, 190, 0.3);
+    transform: rotate(-5deg);
+}
+
+/* DEKORASI */
+.decoration {
+    position: absolute;
+    font-size: 35px;
+    color: #d58c9f;
+    opacity: .7;
+    pointer-events: none;
+}
+
+.bow-one {
+    top: 115px;
+    right: 65px;
+    width: 120px;
+    z-index: 3;
+}
+
+.bow-one img {
+    width: 120px;
+    height: auto;
+    display: block;
+}
+
+.sparkle-one {
+    top: 125px;
+    left: 23%;
+}
+
+.sparkle-two {
+    top: 135px;
+    right: 30%;
+}
+
+/* NAVBAR */
+.gallery-navbar {
+    min-height: 95px;
+    padding: 15px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 247, 248, .8);
+    position: relative;
+    z-index: 5;
+}
+
+.gallery-logo {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 27px;
+    line-height: 1.1;
+    color: #784451;
+    text-decoration: none;
+    flex-shrink: 0;
+}
+
+.gallery-logo .logo-bow {
+    width: 55px;
+    height: 55px;
+    object-fit: contain;
+}
+
+.gallery-menu {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
+
+.gallery-menu a {
+    text-decoration: none;
+    color: #70434d;
+    font-size: 13px;
+    transition: .3s;
+}
+
+.gallery-menu a:hover,
+.gallery-menu a.active {
+    color: #c46d83;
+    border-bottom: 2px solid #c46d83;
+    padding-bottom: 6px;
+}
+
+.gallery-menu .logout-button {
+    background: #c9788d;
+    color: white !important;
+    padding: 11px 23px;
+    border-radius: 30px;
+    border-bottom: none;
+}
+
+/* PROFILE */
+.gallery-menu .profile-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
+
+.gallery-menu .profile-btn {
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fbe8ed;
+    color: #b87586;
+    font-size: 18px;
+}
+
+.gallery-menu .profile-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 160px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px #00000018;
+    padding: 8px;
+    z-index: 9999;
+}
+
+.gallery-menu .profile-content a {
+    display: block;
+    padding: 11px 14px;
+    border-radius: 8px;
+    white-space: nowrap;
+}
+
+.gallery-menu .profile-dropdown:hover .profile-content,
+.gallery-menu .profile-dropdown:focus-within .profile-content {
+    display: block;
+}
+
+/* HEADER REVIEW */
+.gallery-heading {
+    text-align: center;
+    padding: 35px 15px 25px;
+    position: relative;
+    z-index: 1;
+}
+
+.gallery-heading h1 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 42px;
+    color: #75434d;
+    margin-bottom: 8px;
+}
+
+.gallery-heading p {
+    font-size: 13px;
+    color: #94616c;
+    max-width: 650px;
+    margin: auto;
+}
+
+/* KONTEN REVIEW */
+.review-content {
+    padding: 20px 5% 65px;
+    position: relative;
+    z-index: 1;
+}
+
+/* RESPONSIVE */
+@media (max-width: 950px) {
+    .gallery-menu {
+        gap: 16px;
+    }
+}
+
+@media (max-width: 650px) {
+    .review-page {
+        padding: 10px;
+    }
+
+    .gallery-navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .gallery-menu {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 12px;
+    }
+
+    .gallery-menu a {
+        font-size: 11px;
+    }
+
+    .gallery-heading h1 {
+        font-size: 30px;
+    }
+
+    .review-content {
+        padding: 20px 4% 45px;
+    }
+
+    .bow-one {
+        right: 15px;
+        width: 75px;
+    }
+
+    .bow-one img {
+        width: 75px;
+    }
+}
+
 </style>
+</head>
 
-<!-- NAVBAR -->
-<nav class="booking-navbar">
+<body>
 
-    <a href="dashboard.php" class="booking-logo">
-        <img src="../assets/images/about/nailé-ribbon.png"
-             alt="Nailé Bow"
-             class="logo-bow">
+<div class="review-page">
+    <div class="review-shell">
 
-        <span>
-            Nailé<br>
-            Beauty Studio
-        </span>
-    </a>
+        <!-- DEKORASI -->
+        <div class="wave wave-top"></div>
+        <div class="wave wave-bottom"></div>
 
-    <div class="booking-menu">
-        <a href="dashboard.php">Home</a>
-        <a href="services.php">Services</a>
-        <a href="gallery.php">Gallery</a>
-        <a href="review.php" class="active">Reviews</a>
-        <a href="booking.php">Booking</a>
-        <a href="about.php">About</a>
-    </div>
-
-    <div class="profile-dropdown">
-        <a href="#" class="profile-btn" title="My Account">
-            <i class="fa-regular fa-user"></i>
-        </a>
-
-        <div class="profile-content">
-            <a href="my_profile.php">My Profile</a>
-            <a href="my_bookings.php">My Bookings</a>
+        <div class="decoration bow-one">
+            <img src="../assets/images/about/nailé-ribbon.png"
+                 alt="Nailé Ribbon">
         </div>
-    </div>
 
-    <a href="logout.php" class="logout-btn">Logout</a>
+        <div class="decoration sparkle-one">✧</div>
+        <div class="decoration sparkle-two">✧</div>
 
-</nav>
+        <!-- NAVBAR -->
+        <nav class="gallery-navbar">
 
-<main class="review-container">
+            <a href="dashboard.php" class="gallery-logo">
+                <img src="../assets/images/about/nailé-ribbon.png"
+                     alt="Nailé Bow"
+                     class="logo-bow">
 
-    <header class="hero">
-        <div class="eyebrow">Nailé Beauty Studio</div>
-        <h1>Words of Love ♡</h1>
-        <p>Every little detail matters. Thank you for sharing your beautiful moments and experiences with us.</p>
-    </header>
+                <span>Nailé<br>Beauty Studio</span>
+            </a>
+
+            <div class="gallery-menu">
+                <a href="dashboard.php">Home</a>
+                <a href="services.php">Services</a>
+                <a href="gallery.php">Gallery</a>
+                <a href="review.php" class="active">Reviews</a>
+                <a href="booking.php">Booking</a>
+                <a href="about.php">About</a>
+
+                <div class="profile-dropdown">
+                    <a href="#" class="profile-btn" title="My Account">
+                        <i class="fa-regular fa-user"></i>
+                    </a>
+
+                    <div class="profile-content">
+                        <a href="my_profile.php">My Profile</a>
+                        <a href="my_bookings.php">My Bookings</a>
+                    </div>
+                </div>
+
+                <a href="logout.php" class="logout-button">Logout</a>
+            </div>
+
+        </nav>
+
+<main class="review-content">
+
+    
+<section class="gallery-heading">
+    <h1>Words of Love ♡</h1>
+
+    <p>
+        Every little detail matters. Thank you for sharing
+        your beautiful moments and experiences with us.
+    </p>
+</section>
 
     <section class="summary" aria-label="Ringkasan rating">
         <div class="summary-score">
@@ -1057,6 +1434,8 @@ body {
             </div>
         <?php endif; ?>
     </section>
+        </div>
+</div>
 
 </main>
 

@@ -111,90 +111,322 @@ $riwayat = $stmt->fetchAll();
     <link rel="stylesheet" href="../assets/css/home.css?v=6">
 
     <style>
-        .riwayat-list {
-            max-width: 760px;
-            margin: 0 auto;
-            display: grid;
-            gap: 12px;
-        }
+       
+/* =================================
+   MY BOOKINGS - NAILE BEAUTY STUDIO
+================================= */
 
-        .riwayat-item {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            gap: 15px;
-            background: white;
-            padding: 16px 20px;
-            border-radius: 16px;
-            border: 1px solid #f3dde3;
-            box-shadow: 0 4px 14px rgba(117, 67, 77, 0.06);
-        }
+body:has(#my-bookings) {
+    margin: 0 !important;
+    padding: 24px !important;
+    box-sizing: border-box;
+    background: #fff4f6 !important;
+    font-family: 'Poppins', sans-serif;
+}
 
-        .riwayat-item h3 {
-            font-family: 'Playfair Display', serif;
-            font-size: 18px;
-            color: #75434d;
-            margin-bottom: 4px;
-        }
+/* NAVBAR */
+body:has(#my-bookings) .booking-navbar {
+    width: 100%;
+    max-width: none;
+    height: 132px;
+    min-height: 132px;
+    margin: 0 auto;
+    padding: 15px 5.5%;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 249, 250, 0.97);
+    border-radius: 28px 28px 0 0;
+}
 
-        .riwayat-item p {
-            font-size: 12px;
-            color: #94616c;
-        }
+.booking-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-shrink: 0;
+    text-decoration: none;
+}
 
-        .riwayat-badge {
-            padding: 6px 14px;
-            border-radius: 20px;
-            font-size: 12px;
-            font-weight: 500;
-            white-space: nowrap;
-        }
+.booking-logo .logo-bow {
+    width: 45px;
+    height: 52px;
+    object-fit: contain;
+}
 
-        .riwayat-pending {
-            background: #fff4d6;
-            color: #a07818;
-        }
+.booking-logo span {
+    font-family: 'Playfair Display', serif;
+    font-size: 30px;
+    line-height: 1.05;
+    font-style: italic;
+    color: #70434d;
+}
 
-        .riwayat-dikonfirmasi {
-            background: #e3efff;
-            color: #3466a8;
-        }
+.booking-menu {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: 25px;
+    margin-left: auto;
+}
 
-        .riwayat-selesai {
-            background: #e5f6ea;
-            color: #2f7a4a;
-        }
+.booking-menu > a:not(.logout-btn) {
+    color: #70434d;
+    font-size: 14px;
+    font-weight: 500;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: 0.3s;
+}
 
-        .riwayat-dibatalkan {
-            background: #fdecef;
-            color: #b0374f;
-        }
+.booking-menu > a:not(.logout-btn):hover {
+    color: #c97891;
+}
 
-        .riwayat-kosong {
-            text-align: center;
-            font-size: 13px;
-            color: #94616c;
-        }
+/* PROFILE DROPDOWN */
+.profile-dropdown {
+    position: relative;
+    display: flex;
+    align-items: center;
+}
 
-        .btn-upload {
-            display: inline-block;
-            margin-top: 10px;
-            padding: 9px 18px;
-            background: #c9788d;
-            color: white;
-            text-decoration: none;
-            border-radius: 20px;
-            font-size: 13px;
-        }
-        .form-upload {
+.profile-btn {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #fbe8ed;
+    color: #b87586;
+    font-size: 21px;
+    text-decoration: none;
+    border: none;
+}
+
+.profile-btn:hover {
+    background: #f3d4dd;
+}
+
+.profile-content {
+    display: none;
+    position: absolute;
+    top: 100%;
+    right: 0;
+    min-width: 160px;
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 5px 18px #00000018;
+    padding: 8px;
+    z-index: 100;
+}
+
+.profile-content a {
+    display: block;
+    padding: 11px 14px;
+    color: #70434d;
+    text-decoration: none;
+    border-radius: 8px;
+}
+
+.profile-content a:hover {
+    background: #fbe8ed;
+}
+
+.profile-dropdown:hover .profile-content {
+    display: block;
+}
+
+/* LOGOUT */
+.booking-menu .logout-btn {
+    min-width: 115px;
+    padding: 13px 22px;
+    border-radius: 30px;
+    background: #c97891;
+    color: white;
+    text-decoration: none;
+    text-align: center;
+    font-size: 14px;
+}
+
+.booking-menu .logout-btn:hover {
+    background: #ad5e75;
+}
+
+/* =================================
+   BACKGROUND & WAVY DECORATION
+================================= */
+
+#my-bookings {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    max-width: none;
+    min-height: 100vh;
+    margin: 0 auto;
+    padding: 65px 25px 100px;
+    box-sizing: border-box;
+    border-radius: 0 0 28px 28px;
+
+    background: linear-gradient(
+        135deg,
+        #fff0f3 0%,
+        #fbdfe7 48%,
+        #fff3f5 100%
+    );
+}
+
+/* Gelombang atas */
+#my-bookings::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -110px;
+    left: -5%;
+    width: 110%;
+    height: 290px;
+
+    background: linear-gradient(
+        170deg,
+        #fff9fa 5%,
+        #f9dce5 48%,
+        #fce9ee 75%,
+        #fff5f6 100%
+    );
+
+    border-radius: 0 0 48% 52% / 0 0 32% 45%;
+    transform: rotate(-2deg);
+    box-shadow:
+        0 18px 0 rgba(255,255,255,0.35),
+        0 35px 0 rgba(246,202,216,0.22);
+}
+
+/* Gelombang bawah */
+#my-bookings::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    left: -8%;
+    bottom: -175px;
+    width: 116%;
+    height: 330px;
+
+    background: linear-gradient(
+        175deg,
+        #fff5f7 0%,
+        #f8dce5 45%,
+        #f4cbd9 100%
+    );
+
+    border-radius: 52% 48% 0 0 / 32% 42% 0 0;
+    transform: rotate(2deg);
+    box-shadow:
+        0 -18px 0 rgba(255,255,255,0.45),
+        0 -38px 0 rgba(248,215,225,0.35);
+}
+
+/* Isi halaman di atas gelombang */
+#my-bookings > * {
+    position: relative;
+    z-index: 1;
+}
+
+/* =================================
+   RIWAYAT BOOKING
+================================= */
+
+.riwayat-list {
+    max-width: 760px;
+    margin: 0 auto;
+    display: grid;
+    gap: 12px;
+}
+
+.riwayat-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 15px;
+    background: #fffdfd;
+    padding: 22px 24px;
+    border-radius: 20px;
+    border: 1px solid #f3dde3;
+    box-shadow: 0 8px 25px rgba(145,85,105,0.09);
+}
+
+.riwayat-item h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 18px;
+    color: #70434d;
+    margin-bottom: 4px;
+}
+
+.riwayat-item p {
+    font-size: 13px;
+    color: #94616c;
+}
+
+.riwayat-badge {
+    padding: 7px 15px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 500;
+    white-space: nowrap;
+}
+
+.riwayat-pending {
+    background: #fff4d6;
+    color: #a07818;
+}
+
+.riwayat-dikonfirmasi {
+    background: #e3efff;
+    color: #3466a8;
+}
+
+.riwayat-selesai {
+    background: #e5f6ea;
+    color: #2f7a4a;
+}
+
+.riwayat-dibatalkan {
+    background: #fdecef;
+    color: #b0374f;
+}
+
+.riwayat-kosong {
+    text-align: center;
+    font-size: 13px;
+    color: #94616c;
+}
+
+/* TOMBOL UPLOAD */
+.btn-upload {
+    display: inline-block;
+    margin-top: 10px;
+    padding: 10px 18px;
+    background: #c97891;
+    color: white;
+    text-decoration: none;
+    border-radius: 25px;
+    font-size: 13px;
+    transition: 0.3s;
+}
+
+.btn-upload:hover {
+    background: #ad5e75;
+}
+
+.form-upload {
     margin-top: 12px;
 }
 
 .btn-kirim {
     margin-top: 8px;
-    padding: 9px 18px;
+    padding: 10px 18px;
     border: none;
-    border-radius: 20px;
+    border-radius: 25px;
     background: #80515f;
     color: white;
     font-family: 'Poppins', sans-serif;
@@ -213,103 +445,59 @@ $riwayat = $stmt->fetchAll();
     color: #94616c;
 }
 
-        .btn-upload:hover {
-            background: #ad5e75;
-        }
+/* =================================
+   RESPONSIVE
+================================= */
 
-        @media (max-width: 600px) {
-            .riwayat-item {
-                flex-direction: column;
-                align-items: flex-start;
-            }
-        }
+@media (max-width: 1000px) {
+    body:has(#my-bookings) {
+        padding: 15px !important;
+    }
 
-        .profile-dropdown {
-            position: relative;
-        }
+    body:has(#my-bookings) .booking-navbar {
+        height: auto;
+        min-height: 132px;
+        flex-direction: column;
+        gap: 20px;
+        padding: 25px;
+    }
 
-        .profile-content {
-            display: none;
-            position: absolute;
-            top: 100%;
-            right: 0;
-            min-width: 160px;
-            background: white;
-            border-radius: 12px;
-            box-shadow: 0 5px 18px #00000018;
-            padding: 8px;
-            z-index: 100;
-        }
-
-        .profile-content a {
-            display: block;
-            padding: 11px 14px;
-            color: #70434d;
-            text-decoration: none;
-            border-radius: 8px;
-        }
-
-        .profile-content a:hover {
-            background: #fbe8ed;
-        }
-
-        .profile-dropdown:hover .profile-content {
-            display: block;
-        }
-        /* Background My Bookings */
-body {
-    background: #fff4f6 !important;
+    .booking-menu {
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-left: 0;
+        gap: 18px;
+    }
 }
 
+@media (max-width: 600px) {
+    body:has(#my-bookings) {
+        padding: 10px !important;
+    }
 
-#my-bookings {
-    width: 100%;
-    max-width: none;
-    min-height: 100vh;
-    box-sizing: border-box;
-    padding: 70px 25px 100px;
+    body:has(#my-bookings) .booking-navbar {
+        width: 100%;
+        margin-top: 0;
+    }
 
-    background-image:
-        linear-gradient(rgba(255,255,255,0.12),
-                        rgba(255,255,255,0.12)),
-        url('../assets/images/profiles/profile-background.png');
+    .booking-logo span {
+        font-size: 27px;
+    }
 
-    background-size: 100% 100%;
-    background-position: center;
-    background-repeat: no-repeat;
+    .booking-menu {
+        gap: 14px;
+    }
+
+    #my-bookings {
+        padding: 45px 15px 70px;
+    }
+
+    .riwayat-item {
+        flex-direction: column;
+        align-items: flex-start;
+    }
 }
-
-
-/* IKON PROFILE */
-.booking-menu .profile-dropdown {
-    position: relative;
-    display: flex;
-    align-items: center;
-}
-
-.booking-menu .profile-dropdown .profile-btn {
-    width: 38px;
-    height: 38px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border-radius: 50%;
-    background: #fbe8ed;
-    color: #b87586;
-    font-size: 18px;
-    text-decoration: none;
-    padding: 0;
-    border: none;
-}
-
-.booking-menu .profile-dropdown .profile-btn:hover {
-    background: #f3d4dd;
-    color: #b87586;
-    border: none;
-    padding: 0;
-}
-
-    </style>
+</style>
 </head>
 
 <body>
@@ -332,6 +520,7 @@ body {
             <a href="dashboard.php">Home</a>
             <a href="services.php">Services</a>
             <a href="gallery.php">Gallery</a>
+            <a href="review.php">Reviews</a>
             <a href="booking.php">Booking</a>
             <a href="about.php">About</a>
 

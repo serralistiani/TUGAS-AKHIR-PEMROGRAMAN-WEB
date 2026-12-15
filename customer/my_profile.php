@@ -117,94 +117,85 @@ $fotoProfil = !empty($customer['foto_profil'])
 
     <style>
 
-/* BACKGROUND KHUSUS MY PROFILE */
-body:has(.profile-section) {
-    background: #fff8f6 !important;
-}
+/* =================================
+   MY PROFILE - NAILE BEAUTY STUDIO
+================================= */
 
-.profile-section {
-    position: relative;
-    width: 100%;
-    max-width: none;
-    min-height: 100vh;
-    padding: 65px 25px 100px;
+* {
     box-sizing: border-box;
-
-    background-image: url('../assets/images/profiles/profile-background.png');
-background-size: 100% 100%;
-background-position: center;
-background-repeat: no-repeat;
 }
 
-body:has(.profile-section) .profile-section::before {
-    width: 300px;
-    height: 300px;
-    top: 100px;
-    right: -100px;
-    border: 2px solid #ffffff70;
-    box-shadow: 0 0 0 30px #ffffff25,
-                0 0 0 60px #b8758615;
+body:has(.profile-section) {
+    margin: 0;
+    padding: 24px;
+    background: #fff4f6;
+    font-family: 'Poppins', sans-serif;
 }
 
-        .profile-card {
-            max-width: 550px;
-            margin: 30px auto;
-            padding: 30px;
-            background: white;
-            border: 1px solid #f3dde3;
-            border-radius: 20px;
-            box-shadow: 0 5px 18px rgba(117, 67, 77, 0.07);
-        }
+/* NAVBAR */
+body:has(.profile-section) .booking-navbar {
+    width: 100%;
+    min-height: 132px;
+    margin: 0 auto;
+    padding: 15px 5.5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: #fff9fa;
+    border-radius: 25px 25px 0 0;
+    position: relative;
+    z-index: 5;
+}
 
-        .profile-icon {
-            width: 75px;
-            height: 75px;
-            margin: 0 auto 18px;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background: #fbe8ed;
-            color: #b87586;
-            border-radius: 50%;
-            font-size: 30px;
-        }
+body:has(.profile-section) .booking-logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    color: #70434d;
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 30px;
+    line-height: 1.05;
+    text-decoration: none;
+}
 
-        .profile-info {
-            padding: 15px 0;
-            border-bottom: 1px solid #f3dde3;
-        }
+body:has(.profile-section) .booking-logo img {
+    width: 45px;
+    height: 52px;
+    object-fit: contain;
+}
 
-        .profile-info label {
-            display: block;
-            font-size: 12px;
-            color: #94616c;
-        }
+body:has(.profile-section) .booking-menu {
+    display: flex;
+    align-items: center;
+    gap: 25px;
+}
 
-        .profile-info p {
-            margin-top: 5px;
-            color: #75434d;
-            font-weight: 500;
-        }
+body:has(.profile-section) .booking-menu > a:not(.logout-btn) {
+    color: #70434d;
+    font-size: 14px;
+    text-decoration: none;
+}
 
-.profile-dropdown {
+body:has(.profile-section) .booking-menu > a:hover {
+    color: #c97891;
+}
+
+body:has(.profile-section) .profile-dropdown {
     position: relative;
 }
 
-.profile-btn {
-    width: 38px;
-    height: 38px;
+body:has(.profile-section) .profile-btn {
+    width: 48px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: center;
     border-radius: 50%;
     background: #fbe8ed;
     color: #b87586;
-    font-size: 18px;
+    font-size: 20px;
     text-decoration: none;
-}
-
-.profile-btn:hover {
-    background: #f3d4dd;
 }
 
 .profile-content {
@@ -213,11 +204,11 @@ body:has(.profile-section) .profile-section::before {
     top: 100%;
     right: 0;
     min-width: 160px;
+    padding: 8px;
     background: white;
     border-radius: 12px;
     box-shadow: 0 5px 18px #00000018;
-    padding: 8px;
-    z-index: 100;
+    z-index: 10;
 }
 
 .profile-content a {
@@ -236,57 +227,95 @@ body:has(.profile-section) .profile-section::before {
     display: block;
 }
 
-.edit-profile-form {
-    margin-top: 25px;
-}
-
-.edit-profile-form label {
-    display: block;
-    margin: 12px 0 6px;
-    font-size: 13px;
-    color: #75434d;
-}
-
-.edit-profile-form input {
-    width: 100%;
-    padding: 12px;
-    border: 1px solid #f3dde3;
-    border-radius: 10px;
-    font-family: inherit;
-    box-sizing: border-box;
-}
-
-.edit-profile-form button {
-    width: 100%;
-    margin-top: 20px;
-    padding: 13px;
-    border: none;
-    border-radius: 25px;
-    background: #c9788d;
+body:has(.profile-section) .booking-menu .logout-btn {
+    min-width: 115px;
+    padding: 13px 22px;
+    border-radius: 30px;
+    background: #c97891;
     color: white;
-    font-family: inherit;
-    cursor: pointer;
+    font-size: 14px;
+    text-align: center;
+    text-decoration: none;
 }
 
-.edit-profile-form button:hover {
-    background: #ad5e75;
+/* =================================
+   BACKGROUND BERGELOMBANG
+================================= */
+
+.profile-section {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    width: 100%;
+    min-height: 100vh;
+    padding: 65px 25px 100px;
+    background: linear-gradient(135deg, #fff0f3, #f9dfe7, #fff5f6);
+    border-radius: 0 0 25px 25px;
 }
 
-.profile-section
+/* Gelombang atas */
+.profile-section::before {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    top: -100px;
+    left: -5%;
+    width: 110%;
+    height: 280px;
+    background: linear-gradient(120deg, #fffafa, #f8dce5);
+    border-radius: 0 0 48% 52% / 0 0 35% 45%;
+    transform: rotate(-2deg);
+}
 
+/* Gelombang bawah */
+.profile-section::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    bottom: -200px;
+    left: -5%;
+    width: 110%;
+    height: 320px;
+    background: linear-gradient(120deg, #fff5f7, #f4cbd9);
+    border-radius: 50% 50% 0 0 / 35% 40% 0 0;
+    transform: rotate(2deg);
+}
 
+/* JUDUL */
+.gallery-heading {
+    position: relative;
+    z-index: 1;
+    text-align: center;
+    margin: 10px auto 35px;
+}
+
+.gallery-heading h2 {
+    color: #70434d;
+    font-family: 'Playfair Display', serif;
+    font-size: 38px;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.gallery-heading p {
+    color: #94616c;
+    font-size: 14px;
+}
+
+/* KARTU PROFIL */
 .profile-card {
+    position: relative;
+    z-index: 1;
     max-width: 650px;
-    margin: 30px auto;
-    padding: 35px;
-    background: rgba(255,255,255,.94);
-    border: 1px solid rgba(255,255,255,.9);
-    border-radius: 24px;
-    box-shadow: 0 15px 45px rgba(145,85,105,.10);
-    backdrop-filter: blur(10px);
+    margin: 0 auto;
+    padding: 38px;
+    background: rgba(255, 255, 255, 0.95);
+    border: 1px solid #f3dde3;
+    border-radius: 28px;
+    box-shadow: 0 12px 35px rgba(145, 85, 105, 0.10);
 }
 
-
+/* FOTO PROFIL */
 .profile-header {
     text-align: center;
     padding-bottom: 25px;
@@ -294,18 +323,20 @@ body:has(.profile-section) .profile-section::before {
 }
 
 .profile-photo {
-    width: 115px;
-    height: 115px;
-    margin: auto;
-    border-radius: 50%;
-    overflow: hidden;
+    position: relative;
+    width: 120px;
+    height: 120px;
+    margin: 0 auto;
     display: flex;
     align-items: center;
     justify-content: center;
+    overflow: hidden;
+    border-radius: 50%;
     background: #fbe8ed;
     color: #b87586;
     font-size: 42px;
     border: 4px solid #f5dce3;
+    cursor: pointer;
 }
 
 .profile-photo img {
@@ -314,45 +345,69 @@ body:has(.profile-section) .profile-section::before {
     object-fit: cover;
 }
 
+.camera-icon {
+    position: absolute;
+    right: 3px;
+    bottom: 3px;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 3px solid white;
+    border-radius: 50%;
+    background: #b87586;
+    color: white;
+    font-size: 15px;
+}
+
 .profile-header h3 {
+    margin: 16px 0 5px;
     color: #70434d;
-    margin: 15px 0 5px;
     font-family: 'Playfair Display', serif;
+    font-size: 23px;
 }
 
 .profile-header p,
 .profile-header span {
-    color: #a77c83;
+    color: #94616c;
     font-size: 13px;
 }
 
+/* INFORMASI PROFIL */
 .profile-details {
     padding: 20px 0;
 }
 
 .profile-info {
-    padding: 12px 0;
+    padding: 14px 5px;
     border-bottom: 1px solid #f7edef;
 }
 
 .profile-info label {
+    display: block;
     color: #ad7b86;
     font-size: 12px;
 }
 
 .profile-info p {
+    margin-top: 6px;
     color: #70434d;
-    margin: 6px 0 0;
+    font-size: 14px;
+    font-weight: 500;
 }
 
+/* TOMBOL */
 .edit-profile-btn,
 .save-btn {
+    padding: 13px 22px;
     border: none;
-    background: #b87586;
-    color: white;
-    padding: 12px 22px;
     border-radius: 25px;
+    background: #c97891;
+    color: white;
+    font-family: inherit;
     cursor: pointer;
+    transition: 0.3s;
 }
 
 .edit-profile-btn {
@@ -361,13 +416,15 @@ body:has(.profile-section) .profile-section::before {
 
 .edit-profile-btn:hover,
 .save-btn:hover {
-    background: #a35f72;
+    background: #ad5e75;
+    transform: translateY(-2px);
 }
 
+/* FORM EDIT */
 .edit-profile-form {
     display: none;
     margin-top: 25px;
-    padding-top: 20px;
+    padding-top: 25px;
     border-top: 1px solid #f3e3e7;
 }
 
@@ -376,6 +433,7 @@ body:has(.profile-section) .profile-section::before {
 }
 
 .edit-profile-form h3 {
+    margin-bottom: 15px;
     color: #70434d;
     font-family: 'Playfair Display', serif;
 }
@@ -387,30 +445,49 @@ body:has(.profile-section) .profile-section::before {
     font-size: 13px;
 }
 
-.edit-profile-form input {
+.edit-profile-form input:not([type="file"]) {
     width: 100%;
-    padding: 12px;
+    padding: 13px;
     border: 1px solid #f0dce2;
-    border-radius: 10px;
-    box-sizing: border-box;
+    border-radius: 11px;
+    color: #70434d;
     font-family: inherit;
+    outline: none;
 }
 
-.edit-profile-form small {
+.edit-profile-form input:focus {
+    border-color: #c97891;
+    box-shadow: 0 0 0 3px #fbe8ed;
+}
+
+.edit-profile-form input:disabled {
+    background: #fff5f6;
+    color: #a77c83;
+}
+
+.edit-profile-form small,
+.photo-hint {
     color: #a77c83;
     font-size: 11px;
 }
 
+.photo-hint {
+    margin: 12px 0 5px;
+    text-align: center;
+    font-size: 12px;
+}
+
 .profile-actions {
     display: flex;
-    gap: 10px;
-    margin-top: 22px;
+    gap: 12px;
+    margin-top: 23px;
 }
 
 .profile-actions button {
     flex: 1;
-    padding: 12px;
+    padding: 13px;
     border-radius: 25px;
+    font-family: inherit;
     cursor: pointer;
 }
 
@@ -420,52 +497,68 @@ body:has(.profile-section) .profile-section::before {
     color: #a35f72;
 }
 
+.cancel-btn:hover {
+    background: #fff1f4;
+}
+
+/* PESAN */
 .profile-message,
 .profile-error {
+    margin: 12px 0;
     text-align: center;
     font-size: 13px;
 }
 
-.profile-message { color: #47845e; }
-.profile-error { color: #c04455; }
-
-
-.profile-photo {
-    position: relative;
-    cursor: pointer;
+.profile-message {
+    color: #47845e;
 }
 
-.camera-icon {
-    position: absolute;
-    bottom: 3px;
-    right: 3px;
-    width: 32px;
-    height: 32px;
-    border-radius: 50%;
-    background: #b87586;
-    color: white;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    border: 3px solid white;
-    font-size: 16px;
-    z-index: 2;
-}
-.profile-photo:hover .camera-icon {
-    background: #a35f72;
+.profile-error {
+    color: #c04455;
 }
 
-.photo-hint {
-    color: #a77c83;
-    font-size: 12px;
-    margin: 12px 0 5px;
+/* RESPONSIVE */
+@media (max-width: 1000px) {
+    body:has(.profile-section) .booking-navbar {
+        height: auto;
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 15px;
+    }
+
+    body:has(.profile-section) .booking-menu {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 18px;
+    }
 }
 
+@media (max-width: 600px) {
+    body:has(.profile-section) {
+        padding: 10px;
+    }
 
-    </style>
+    .profile-section {
+        padding: 45px 15px 70px;
+    }
+
+    .profile-card {
+        padding: 25px 20px;
+    }
+
+    .gallery-heading h2 {
+        font-size: 30px;
+    }
+
+    .profile-actions {
+        flex-direction: column;
+    }
+}
+</style>
 </head>
 
 <body>
+
 
 <nav class="booking-navbar">
     <a href="dashboard.php" class="booking-logo">
@@ -478,6 +571,7 @@ body:has(.profile-section) .profile-section::before {
         <a href="dashboard.php">Home</a>
         <a href="services.php">Services</a>
         <a href="gallery.php">Gallery</a>
+        <a href="review.php">Reviews</a>
         <a href="booking.php">Booking</a>
         <a href="about.php">About</a>
 
@@ -495,13 +589,12 @@ body:has(.profile-section) .profile-section::before {
     </div>
 </nav>
 
-
 <section class="naile-services profile-section">
 
     <div class="naile-section-heading">
-        <h2>My Profile</h2>
-        <p>Manage your personal information.</p>
-    </div>
+    <h2>My Profile</h2>
+    <p>Manage your personal information.</p>
+</div>
 
     <div class="profile-card">
 
