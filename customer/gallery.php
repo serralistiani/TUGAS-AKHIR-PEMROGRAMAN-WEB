@@ -8,7 +8,21 @@ if (!isset($_SESSION["customer_id"])) {
 }
 
 $nama = $_SESSION["customer_name"] ?? "Customer";
+// MODE PEMILIHAN DESAIN DARI BOOKING
+$modePilih = ($_GET['mode'] ?? '') === 'pilih';
 
+$kategoriPilih = $_GET['kategori'] ?? '';
+
+$kategoriValid = [
+    'nail-art',
+    'manicure',
+    'pedicure',
+    'eyelash'
+];
+
+if (!in_array($kategoriPilih, $kategoriValid, true)) {
+    $modePilih = false;
+}
 $gallery = [
     // NAIL ART
     ["file" => "nail-art/nailart-01.jpg", "category" => "nail-art", "title" => "Chocolate Gold"],
@@ -537,6 +551,33 @@ $gallery = array_merge($fotoBaru, $gallery);
                 border-radius: 13px;
             }
         }
+
+/* TOMBOL PILIH DESAIN */
+
+.btn-pilih-desain {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px 22px;
+    border: none;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #d58b9e, #b96880);
+    color: #fff;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    font-weight: 600;
+    text-decoration: none;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(185, 104, 128, .2);
+    transition: .3s ease;
+}
+
+.btn-pilih-desain:hover {
+    background: linear-gradient(135deg, #bd7186, #a95770);
+    transform: translateY(-2px);
+    box-shadow: 0 6px 15px rgba(185, 104, 128, .3);
+}
+
     </style>
 </head>
 
@@ -651,25 +692,44 @@ $gallery = array_merge($fotoBaru, $gallery);
 
             <div class="gallery-grid" id="galleryGrid">
 
-                <?php foreach ($gallery as $index => $item): ?>
+                
+<?php foreach ($gallery as $index => $item): ?>
 
-                    <div class="gallery-item"
-                         data-category="<?= htmlspecialchars($item['category']) ?>"
-                         data-index="<?= $index ?>">
+    <div class="gallery-item"
+         data-category="<?= htmlspecialchars($item['category']) ?>"
+         data-index="<?= $index ?>">
 
-                        <img
-                            src="<?= htmlspecialchars($item['src'] ?? '../assets/images/gallery/' . $item['file']) ?>"
-                            alt="<?= htmlspecialchars($item['title']) ?>"
-                            loading="lazy"
-                        >
+        <img
+            src="<?= htmlspecialchars($item['src'] ?? '../assets/images/gallery/' . $item['file']) ?>"
+            alt="<?= htmlspecialchars($item['title']) ?>"
+            loading="lazy"
+        >
 
-                        <div class="gallery-overlay">
-                            <h3><?= htmlspecialchars($item['title']) ?></h3>
-                        </div>
+        <div class="gallery-overlay">
+            <h3><?= htmlspecialchars($item['title']) ?></h3>
 
-                    </div>
+            <?php if (
+                $modePilih &&
+                $item['category'] === $kategoriPilih
+            ): ?>
 
-                <?php endforeach; ?>
+                <button
+                    type="button"
+                    class="btn-pilih-desain"
+                    data-title="<?= htmlspecialchars($item['title'], ENT_QUOTES) ?>"
+                    data-category="<?= htmlspecialchars($item['category'], ENT_QUOTES) ?>"
+                    data-src="<?= htmlspecialchars($item['src'] ?? '../assets/images/gallery/' . $item['file'], ENT_QUOTES) ?>"
+                >
+                    Pilih Desain
+                </button>
+
+            <?php endif; ?>
+        </div>
+
+    </div>
+
+<?php endforeach; ?>
+
 
             </div>
 
@@ -774,6 +834,29 @@ $gallery = array_merge($fotoBaru, $gallery);
     });
 
     updateGallery();
+
+// PILIH DESAIN UNTUK BOOKING
+document.querySelectorAll(".btn-pilih-desain").forEach(button => {
+
+    button.addEventListener("click", function () {
+
+        const judul = this.dataset.title;
+        const kategori = this.dataset.category;
+        const gambar = this.dataset.src;
+
+        const params = new URLSearchParams({
+            pilih_desain: "1",
+            judul_desain: judul,
+            kategori_desain: kategori,
+            gambar_desain: gambar
+        });
+
+        window.location.href = "booking.php?" + params.toString();
+
+    });
+
+});
+
 
 </script>
 

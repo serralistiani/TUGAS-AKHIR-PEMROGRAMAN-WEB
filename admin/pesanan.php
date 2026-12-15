@@ -2,6 +2,7 @@
 <?php
 require __DIR__ . '/../config/auth.php';
 require __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/storage_helper.php';
 
 // Daftar status
 $daftarStatus = ['Pending', 'Dikonfirmasi', 'Selesai', 'Dibatalkan'];
@@ -74,15 +75,19 @@ if (!in_array($filterStatus, $daftarStatus)) {
 
 // AMBIL DATA PESANAN
 $stmt = $pdo->prepare("
-    SELECT p.id, p.nama, p.telepon, l.nama AS layanan,
-           p.tanggal, p.jam, p.catatan, p.status,
-           p.metode_pembayaran, p.status_pembayaran,
-           p.bukti_pembayaran
-    FROM pesanan p
-    JOIN layanan l ON l.id = p.layanan_id
-    WHERE (p.nama ILIKE ? OR p.telepon ILIKE ?)
-      AND (? = '' OR p.status = ?)
-    ORDER BY p.tanggal DESC, p.jam DESC
+   
+SELECT p.id, p.nama, p.telepon, l.nama AS layanan,
+       p.tanggal, p.jam, p.catatan, p.status,
+       p.metode_pembayaran, p.status_pembayaran,
+       p.bukti_pembayaran,
+       p.jenis_desain,
+       p.foto_referensi,
+       p.deskripsi_custom
+FROM pesanan p
+JOIN layanan l ON l.id = p.layanan_id
+WHERE (p.nama ILIKE ? OR p.telepon ILIKE ?)
+  AND (? = '' OR p.status = ?)
+ORDER BY p.tanggal DESC, p.jam DESC
 ");
 
 $stmt->execute([
@@ -557,6 +562,9 @@ $pesanan = $stmt->fetchAll();
             <th>Nama Pelanggan</th>
             <th>Telepon</th>
             <th>Layanan</th>
+            <th>Jenis Desain</th>
+            <th>Foto Referensi</th>
+            <th>Deskripsi Custom</th>
             <th>Tanggal</th>
             <th>Jam</th>
             <th>Catatan</th>
@@ -571,7 +579,7 @@ $pesanan = $stmt->fetchAll();
     <tbody>
         <?php if (!$pesanan): ?>
             <tr>
-                <td colspan="12" class="empty">
+                <td colspan="15" class="empty">
                     <?= ($cari != '' || $filterStatus != '') ? 'Pesanan tidak ditemukan.' : 'Belum ada pesanan.' ?>
                 </td>
             </tr>
@@ -583,6 +591,55 @@ $pesanan = $stmt->fetchAll();
                 <td><?= htmlspecialchars($row['nama']) ?></td>
                 <td><?= htmlspecialchars($row['telepon']) ?></td>
                 <td><?= htmlspecialchars($row['layanan']) ?></td>
+
+<!-- JENIS DESAIN -->
+<td>
+    <?= htmlspecialchars($row['jenis_desain'] ?? 'Katalog') ?>
+</td>
+
+<!-- FOTO REFERENSI CUSTOM -->
+<td>
+    <?php if (
+        !empty($row['foto_referensi']) &&
+        ($row['jenis_desain'] ?? '') === 'Custom'
+    ): ?>
+
+        <?php
+        $fotoCustom = getCustomDesignUrl($row['foto_referensi']);
+        ?>
+
+        <?php if ($fotoCustom): ?>
+            <a href="<?= htmlspecialchars($fotoCustom) ?>"
+               target="_blank"
+               class="bukti-link">
+
+                <img
+                    src="<?= htmlspecialchars($fotoCustom) ?>"
+                    class="bukti-img"
+                    alt="Foto Referensi Nail Art">
+                <br>Lihat Foto
+            </a>
+        <?php else: ?>
+            <span style="color:#a95770;">Foto tidak dapat dimuat</span>
+        <?php endif; ?>
+
+    <?php else: ?>
+        <span style="color:#aaa;">-</span>
+    <?php endif; ?>
+</td>
+
+<!-- DESKRIPSI CUSTOM -->
+<td>
+    <?php if (
+        ($row['jenis_desain'] ?? '') === 'Custom' &&
+        !empty($row['deskripsi_custom'])
+    ): ?>
+        <?= nl2br(htmlspecialchars($row['deskripsi_custom'])) ?>
+    <?php else: ?>
+        <span style="color:#aaa;">-</span>
+    <?php endif; ?>
+</td>
+
                 <td><?= date('d-m-Y', strtotime($row['tanggal'])) ?></td>
                 <td><?= substr($row['jam'], 0, 5) ?></td>
                 <td><?= htmlspecialchars($row['catatan'] ?? '') ?></td>

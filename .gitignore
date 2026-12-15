@@ -1,3 +1,6 @@
+
 # File berisi password database, jangan di-upload ke GitHub
 config/database.php
+config/supabase_storage.php
+
 .DS_Store

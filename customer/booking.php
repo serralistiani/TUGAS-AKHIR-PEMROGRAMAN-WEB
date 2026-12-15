@@ -1,3 +1,4 @@
+
 <?php
 session_start();
 
@@ -8,73 +9,189 @@ if (!isset($_SESSION['customer_id'])) {
 }
 
 require __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/storage_helper.php';
+// AMBIL DESAIN NAIL ART DARI GALLERY
+$stmtKatalog = $pdo->prepare(
+    "SELECT id, judul
+     FROM galeri
+     WHERE kategori = ?
+     ORDER BY id DESC"
+);
 
+$stmtKatalog->execute(['nail-art']);
+
+$katalogNailArt = $stmtKatalog->fetchAll(PDO::FETCH_ASSOC);
 $pesan = "";
 
 if ($_SERVER["REQUEST_METHOD"] == "POST") {
-    $nama    = trim($_POST["nama"] ?? "");
+
+    // Mengambil data dari form
+    $nama = trim($_POST["nama"] ?? "");
     $telepon = trim($_POST["telepon"] ?? "");
     $layanan = trim($_POST["layanan"] ?? "");
     $tanggal = trim($_POST["tanggal"] ?? "");
-    $jam     = trim($_POST["jam"] ?? "");
+    $jam = trim($_POST["jam"] ?? "");
     $catatan = trim($_POST["catatan"] ?? "");
     $metodePembayaran = trim($_POST["metode_pembayaran"] ?? "");
 
-    $jamTersedia = ["09:00", "10:00", "11:00", "13:00", "14:00", "15:00", "16:00", "17:00"];
+    // Pilihan desain hanya berlaku untuk layanan Nail Art
+    $jenisDesain = ($layanan === "Nail Art")
+        ? ($_POST["jenis_desain"] ?? "Katalog")
+        : "Katalog";
 
-    if (!$nama || !$telepon || !$layanan || !$tanggal || !$jam || !$metodePembayaran) {
-    $pesan = "Mohon lengkapi semua data booking.";
-} elseif (!in_array($metodePembayaran, ["Transfer Bank", "QRIS", "Tunai"])) {
-    $pesan = "Metode pembayaran tidak valid.";
+    $deskripsiCustom = trim($_POST["deskripsi_custom"] ?? "");
+    $fotoReferensi = null;
+
+    $jamTersedia = [
+        "09:00", "10:00", "11:00",
+        "13:00", "14:00", "15:00",
+        "16:00", "17:00"
+    ];
+
+    // VALIDASI DATA BOOKING
+    if (
+        !$nama || !$telepon || !$layanan ||
+        !$tanggal || !$jam || !$metodePembayaran
+    ) {
+        $pesan = "Mohon lengkapi semua data booking.";
+
+    } elseif (!in_array($metodePembayaran, [
+        "Transfer Bank", "QRIS", "Tunai"
+    ])) {
+        $pesan = "Metode pembayaran tidak valid.";
+
     } elseif ($tanggal < date("Y-m-d")) {
         $pesan = "Tanggal booking tidak boleh tanggal yang sudah lewat.";
+
     } elseif (!in_array($jam, $jamTersedia)) {
         $pesan = "Jam booking tidak valid.";
+
+    } elseif (
+        $layanan === "Nail Art" &&
+        !in_array($jenisDesain, ["Katalog", "Custom"])
+    ) {
+        $pesan = "Jenis desain tidak valid.";
+
+    } elseif (
+        $layanan !== "Nail Art" &&
+        $jenisDesain !== "Katalog"
+    ) {
+        $pesan = "Pilihan desain tidak valid.";
+
+    } elseif (
+        $layanan === "Nail Art" &&
+        $jenisDesain === "Custom" &&
+        $deskripsiCustom === ""
+    ) {
+        $pesan = "Silakan isi deskripsi desain custom.";
+
+    } elseif (
+        $layanan === "Nail Art" &&
+        $jenisDesain === "Custom" &&
+        (
+            !isset($_FILES["foto_referensi"]) ||
+            $_FILES["foto_referensi"]["error"] !== UPLOAD_ERR_OK
+        )
+    ) {
+        $pesan = "Silakan unggah foto referensi desain.";
+
     } else {
+
         try {
-            // Cari id layanan berdasarkan nama layanan yang dipilih
-            $stmt = $pdo->prepare("SELECT id FROM layanan WHERE nama = ?");
+
+            // Mencari ID layanan
+            $stmt = $pdo->prepare(
+                "SELECT id FROM layanan WHERE nama = ?"
+            );
             $stmt->execute([$layanan]);
             $layananId = $stmt->fetchColumn();
 
             if (!$layananId) {
+
                 $pesan = "Layanan tidak ditemukan.";
+
             } else {
 
-// Simpan pesanan atas nama customer yang sedang login
-$stmt = $pdo->prepare(
-    "INSERT INTO pesanan
-    (customer_id, layanan_id, nama, telepon, tanggal, jam, catatan, metode_pembayaran)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)"
-);
+                // Upload foto jika memilih Nail Art Custom
+                if (
+                    $layanan === "Nail Art" &&
+                    $jenisDesain === "Custom"
+                ) {
+                    $fotoReferensi = uploadCustomDesign(
+                        $_FILES["foto_referensi"]
+                    );
+                }
 
-$stmt->execute([
-    $_SESSION['customer_id'],
-    $layananId,
-    $nama,
-    $telepon,
-    $tanggal,
-    $jam,
-    $catatan,
-    $metodePembayaran
-]);
-$pesan = "Booking berhasil dibuat! Terima kasih, " . htmlspecialchars($nama) . ".";
+                // Menyimpan data booking ke database
+                $stmt = $pdo->prepare(
+                    "INSERT INTO pesanan (
+                        customer_id,
+                        layanan_id,
+                        nama,
+                        telepon,
+                        tanggal,
+                        jam,
+                        catatan,
+                        metode_pembayaran,
+                        jenis_desain,
+                        foto_referensi,
+                        deskripsi_custom
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+                );
+
+                $stmt->execute([
+                    $_SESSION["customer_id"],
+                    $layananId,
+                    $nama,
+                    $telepon,
+                    $tanggal,
+                    $jam,
+                    $catatan,
+                    $metodePembayaran,
+                    $jenisDesain,
+                    $fotoReferensi,
+                    ($jenisDesain === "Custom")
+                        ? $deskripsiCustom
+                        : null
+                ]);
+
+                $pesan = "Booking berhasil dibuat! Terima kasih, "
+                    . htmlspecialchars($nama) . ".";
             }
+
         } catch (PDOException $e) {
-            // Kode 23505 = data kembar (jadwal sudah dibooking orang lain)
+
+            // Jika jadwal sudah dipesan
             if ($e->getCode() == "23505") {
-                $pesan = "Maaf, jadwal " . htmlspecialchars($layanan) . " pada tanggal dan jam tersebut sudah dibooking. Silakan pilih jam lain.";
+                $pesan = "Maaf, jam tersebut sudah dibooking. Silakan pilih jam lain.";
             } else {
-                $pesan = "Terjadi kesalahan saat menyimpan booking.";
+                $pesan = "Terjadi kesalahan saat menyimpan booking. Silakan coba lagi.";
             }
+
+        } catch (Exception $e) {
+
+           // Menampilkan penyebab upload gagal sementara untuk debugging
+            $pesan = "Gagal mengunggah foto: " . $e->getMessage();
         }
     }
 }
+// DESAIN YANG DIPILIH DARI GALLERY
+$judulDesainDipilih = trim($_GET['judul_desain'] ?? '');
+$kategoriDesainDipilih = trim($_GET['kategori_desain'] ?? '');
+$gambarDesainDipilih = trim($_GET['gambar_desain'] ?? '');
 
-// Nama & nomor WhatsApp customer untuk mengisi form otomatis
+$kategoriValid = ['nail-art', 'manicure', 'pedicure', 'eyelash'];
+
+if (!in_array($kategoriDesainDipilih, $kategoriValid, true)) {
+    $judulDesainDipilih = '';
+    $kategoriDesainDipilih = '';
+    $gambarDesainDipilih = '';
+}
+
 $namaCustomer = $_SESSION['customer_name'] ?? "";
 $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 ?>
+
 
 <!DOCTYPE html>
 <html lang="id">
@@ -89,155 +206,122 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
 
     <style>
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-        }
+      
+/* =====================================
+   NAILE BEAUTY STUDIO - BOOKING
+===================================== */
 
-        body {
-            font-family: 'Poppins', sans-serif;
-            color: #70434d;
-            background: #fbe7eb;
-            min-height: 100vh;
-        }
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
 
-        /* BACKGROUND */
+body {
+    font-family: 'Poppins', sans-serif;
+    color: #70434d;
+    background: #fbe7eb;
+    min-height: 100vh;
+}
 
-        .booking-page {
-            width: 100%;
-            min-height: 100vh;
-            padding: 18px;
-            background:
-                radial-gradient(circle at 15% 35%, #fff7f8 0, transparent 30%),
-                radial-gradient(circle at 85% 65%, #f7cbd5 0, transparent 35%),
-                linear-gradient(135deg, #fff3f5, #f7d5dd, #fff0f2);
-            position: relative;
-            overflow: hidden;
-        }
+/* BACKGROUND */
 
-        .booking-container {
-            max-width: 1250px;
-            min-height: 680px;
-            margin: auto;
-            background: rgba(255, 245, 247, 0.82);
-            border: 1px solid #f4d2da;
-            border-radius: 22px;
-            box-shadow: 0 8px 25px rgba(158, 91, 108, 0.15);
-            position: relative;
-            overflow: hidden;
-        }
+.booking-page {
+    width: 100%;
+    min-height: 100vh;
+    padding: 18px;
+    background:
+        radial-gradient(circle at 15% 35%, #fff7f8, transparent 30%),
+        radial-gradient(circle at 85% 65%, #f7cbd5, transparent 35%),
+        linear-gradient(135deg, #fff3f5, #f7d5dd, #fff0f2);
+    position: relative;
+    overflow: hidden;
+}
 
-        /* DEKORASI */
+.booking-container {
+    max-width: 1250px;
+    min-height: 680px;
+    margin: auto;
+    background: rgba(255, 245, 247, .85);
+    border: 1px solid #f4d2da;
+    border-radius: 22px;
+    box-shadow: 0 8px 25px rgba(158, 91, 108, .15);
+    position: relative;
+    overflow: hidden;
+}
 
-        .wave {
-            position: absolute;
-            width: 120%;
-            height: 150px;
-            left: -10%;
-            border-radius: 50%;
-            background: rgba(244, 190, 204, 0.25);
-            pointer-events: none;
-        }
+/* DEKORASI */
 
-        .wave-top {
-            top: 80px;
-            transform: rotate(-4deg);
-        }
+.wave {
+    position: absolute;
+    width: 120%;
+    height: 150px;
+    left: -10%;
+    border-radius: 50%;
+    background: rgba(244, 190, 204, .25);
+    pointer-events: none;
+}
 
-        .wave-bottom {
-            bottom: -90px;
-            background: rgba(238, 174, 190, 0.3);
-            transform: rotate(-5deg);
-        }
+.wave-top {
+    top: 80px;
+    transform: rotate(-4deg);
+}
 
-        .decoration {
-            position: absolute;
-            font-size: 35px;
-            color: #d58c9f;
-            opacity: 0.7;
-            pointer-events: none;
-        }
+.wave-bottom {
+    bottom: -90px;
+    background: rgba(238, 174, 190, .3);
+    transform: rotate(-5deg);
+}
 
-       .bow-one {
+.decoration {
+    position: absolute;
+    font-size: 35px;
+    color: #d58c9f;
+    opacity: .7;
+    pointer-events: none;
+}
+
+.bow-one {
     top: 115px;
     right: 65px;
-    font-size: initial;
 }
 
 .bow-one img {
     width: 120px;
     height: auto;
     object-fit: contain;
-    display: block;
 }
 
-        .sparkle-one {
-            top: 125px;
-            left: 23%;
-        }
+.sparkle-one {
+    top: 125px;
+    left: 23%;
+}
 
-        .sparkle-two {
-            top: 135px;
-            right: 30%;
-        }
+.sparkle-two {
+    top: 135px;
+    right: 30%;
+}
 
-        /* NAVBAR */
+/* NAVBAR */
 
-        .booking-navbar {
-            min-height: 95px;
-            padding: 15px 5%;
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            background: rgba(255, 247, 248, 0.8);
-            position: relative;
-            z-index: 2;
-        }
+.booking-navbar {
+    min-height: 95px;
+    padding: 15px 5%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: rgba(255, 247, 248, .8);
+    position: relative;
+    z-index: 2;
+}
 
-        .booking-logo {
-            font-family: 'Playfair Display', serif;
-            font-style: italic;
-            font-size: 27px;
-            line-height: 1.1;
-            color: #784451;
-            text-decoration: none;
-        }
-
-        .booking-menu {
-            display: flex;
-            align-items: center;
-            gap: 28px;
-        }
-
-        .booking-menu a {
-            text-decoration: none;
-            color: #70434d;
-            font-size: 13px;
-            transition: 0.3s;
-        }
-
-        .booking-menu a:hover,
-        .booking-menu a.active {
-            color: #c46d83;
-            border-bottom: 2px solid #c46d83;
-            padding-bottom: 6px;
-        }
-
-        .booking-now {
-            background: #c9788d;
-            color: white !important;
-            padding: 11px 23px;
-            border-radius: 30px;
-        }
-        .booking-logo {
+.booking-logo {
     display: flex;
     align-items: center;
     gap: 10px;
     font-family: 'Playfair Display', serif;
     font-style: italic;
     font-size: 27px;
-    line-height: 1.1;
     color: #784451;
     text-decoration: none;
 }
@@ -246,248 +330,37 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
     width: 55px;
     height: 55px;
     object-fit: contain;
-    flex-shrink: 0;
 }
 
-        /* JUDUL */
+.booking-menu {
+    display: flex;
+    align-items: center;
+    gap: 28px;
+}
 
-        .booking-heading {
-            text-align: center;
-            padding: 15px 15px 35px;
-            position: relative;
-            z-index: 1;
-        }
+.booking-menu a {
+    color: #70434d;
+    font-size: 13px;
+    text-decoration: none;
+    transition: .3s;
+}
 
-        .booking-heading h1 {
-            font-family: 'Playfair Display', serif;
-            font-style: italic;
-            font-size: 42px;
-            color: #75434d;
-            margin-bottom: 5px;
-        }
+.booking-menu a:hover,
+.booking-menu a.active {
+    color: #c46d83;
+    border-bottom: 2px solid #c46d83;
+    padding-bottom: 6px;
+}
 
-        .booking-heading p {
-            font-size: 13px;
-            color: #94616c;
-        }
+.booking-now {
+    background: #c9788d;
+    color: white !important;
+    padding: 11px 23px;
+    border-radius: 30px;
+}
 
-        /* FORM BOOKING */
+/* PROFILE */
 
-        .booking-content {
-            display: grid;
-            grid-template-columns: 1fr 1.35fr 1.2fr;
-            gap: 30px;
-            padding: 0 5% 55px;
-            position: relative;
-            z-index: 1;
-        }
-
-        .section-title {
-            font-size: 15px;
-            font-weight: 600;
-            margin-bottom: 15px;
-            color: #70434d;
-        }
-
-        /* PILIH LAYANAN */
-
-        .service-option {
-            display: flex;
-            align-items: center;
-            gap: 12px;
-            width: 100%;
-            padding: 7px;
-            margin-bottom: 12px;
-            border: 1px solid #efcbd3;
-            border-radius: 17px;
-            background: rgba(255, 255, 255, 0.6);
-            cursor: pointer;
-            transition: 0.3s;
-            text-align: left;
-            color: #70434d;
-            font-family: inherit;
-        }
-
-        .service-option:hover {
-            background: #fff0f3;
-            transform: translateY(-2px);
-        }
-
-        .service-option.selected {
-            border: 2px solid #c9788d;
-            background: #fbe4e9;
-        }
-
-        .service-option img {
-            width: 58px;
-            height: 48px;
-            border-radius: 12px;
-            object-fit: cover;
-        }
-
-        .service-name {
-            flex: 1;
-            font-size: 13px;
-            font-weight: 500;
-        }
-
-        .service-check {
-            width: 18px;
-            height: 18px;
-            border-radius: 50%;
-            background: #c9788d;
-            color: white;
-            display: none;
-            align-items: center;
-            justify-content: center;
-            font-size: 11px;
-        }
-
-        .service-option.selected .service-check {
-            display: flex;
-        }
-
-        /* KALENDER */
-
-        .calendar-box {
-            background: rgba(255, 255, 255, 0.65);
-            border: 1px solid #f1d4db;
-            border-radius: 22px;
-            padding: 18px;
-            box-shadow: 0 4px 12px rgba(180, 115, 132, 0.06);
-        }
-
-        .calendar-header {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            margin-bottom: 15px;
-        }
-
-        .calendar-header h3 {
-            font-size: 15px;
-            font-weight: 600;
-        }
-
-        .calendar-header button {
-            border: none;
-            background: transparent;
-            font-size: 24px;
-            color: #70434d;
-            cursor: pointer;
-        }
-
-        .calendar-days,
-        .calendar-dates {
-            display: grid;
-            grid-template-columns: repeat(7, 1fr);
-            text-align: center;
-            gap: 7px 3px;
-        }
-
-        .calendar-days span {
-            font-size: 11px;
-            font-weight: 600;
-            padding-bottom: 8px;
-        }
-
-        .calendar-dates button {
-            border: none;
-            background: transparent;
-            color: #70434d;
-            height: 32px;
-            width: 32px;
-            border-radius: 50%;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 12px;
-            margin: auto;
-        }
-
-        .calendar-dates button:hover:not(:disabled) {
-            background: #f4d4dc;
-        }
-
-        .calendar-dates button.selected {
-            background: #c9788d;
-            color: white;
-        }
-
-        .calendar-dates button:disabled {
-            color: #d9c5ca;
-            cursor: not-allowed;
-        }
-
-        .calendar-dates button.today {
-            border: 1px solid #c9788d;
-        }
-
-        /* PILIH JAM */
-
-        .time-options {
-            display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-        }
-
-        .time-option {
-            padding: 12px 5px;
-            border: 1px solid #efcbd3;
-            border-radius: 30px;
-            background: rgba(255, 255, 255, 0.65);
-            color: #70434d;
-            cursor: pointer;
-            font-family: inherit;
-            font-size: 12px;
-            transition: 0.3s;
-        }
-
-        .time-option:hover {
-            background: #f8dce3;
-        }
-
-        .time-option.selected {
-            background: #c9788d;
-            color: white;
-            border-color: #c9788d;
-        }
-
-        /* TOMBOL BOOKING */
-
-        .confirm-button {
-            width: 100%;
-            padding: 15px;
-            margin-top: 35px;
-            border: none;
-            border-radius: 35px;
-            background: #c9788d;
-            color: white;
-            font-family: inherit;
-            font-size: 14px;
-            font-weight: 600;
-            cursor: pointer;
-            box-shadow: 0 5px 12px rgba(190, 110, 132, 0.2);
-            transition: 0.3s;
-        }
-
-        .confirm-button:hover {
-            background: #ad5e75;
-            transform: translateY(-2px);
-        }
-
-        .message {
-            margin: 15px 5%;
-            padding: 13px;
-            border-radius: 12px;
-            background: #f8dce3;
-            text-align: center;
-            color: #75434d;
-            font-size: 13px;
-            position: relative;
-            z-index: 2;
-        }
-
-/* PROFILE DROPDOWN */
 .booking-menu .profile-dropdown {
     position: relative;
     display: flex;
@@ -504,7 +377,6 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
     background: #fbe8ed;
     color: #b87586;
     font-size: 18px;
-    text-decoration: none;
 }
 
 .booking-menu .profile-content {
@@ -513,18 +385,16 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
     top: 100%;
     right: 0;
     min-width: 160px;
-    background: #fff;
+    padding: 8px;
+    background: white;
     border-radius: 12px;
     box-shadow: 0 5px 18px #00000018;
-    padding: 8px;
     z-index: 9999;
 }
 
 .booking-menu .profile-content a {
     display: block;
     padding: 11px 14px;
-    color: #70434d;
-    text-decoration: none;
     border-radius: 8px;
     white-space: nowrap;
 }
@@ -538,51 +408,526 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
     display: block;
 }
 
+/* JUDUL */
 
-        /* RESPONSIVE */
+.booking-heading {
+    text-align: center;
+    padding: 15px 15px 35px;
+    position: relative;
+    z-index: 1;
+}
 
-        @media (max-width: 850px) {
-            .booking-content {
-                grid-template-columns: 1fr 1fr;
-            }
+.booking-heading h1 {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 42px;
+    color: #75434d;
+    margin-bottom: 5px;
+}
 
-            .time-section {
-                grid-column: 1 / -1;
-            }
-        }
+.booking-heading p {
+    font-size: 13px;
+    color: #94616c;
+}
 
-        @media (max-width: 600px) {
-            .booking-navbar {
-                flex-direction: column;
-                gap: 15px;
-            }
+/* LAYOUT BOOKING */
 
-            .booking-menu {
-                gap: 12px;
-                flex-wrap: wrap;
-                justify-content: center;
-            }
+.booking-content {
+    display: grid;
+    grid-template-columns: 1fr 1.35fr 1.2fr;
+    grid-template-areas:
+        "service design calendar"
+        "time design calendar";
+    align-items: start;
+    gap: 25px;
+    padding: 0 5% 55px;
+    position: relative;
+    z-index: 1;
+}
 
-            .booking-menu a {
-                font-size: 11px;
-            }
+.service-section { grid-area: service; }
+#designSection { grid-area: design; }
+.calendar-section { grid-area: calendar; }
+.time-section { grid-area: time; }
 
-            .booking-heading h1 {
-                font-size: 29px;
-            }
+.section-title {
+    font-size: 15px;
+    font-weight: 600;
+    color: #70434d;
+    margin-bottom: 15px;
+}
 
-            .booking-content {
-                grid-template-columns: 1fr;
-            }
 
-            .time-section {
-                grid-column: auto;
-            }
+/* SELECT SERVICE */
 
-            .bow-one {
-                display: none;
-            }
-        }
+.service-options {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.service-option {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    width: 100%;
+    padding: 7px;
+    border: 1px solid #f0d5dc;
+    border-radius: 17px;
+    background: rgba(255, 255, 255, .7);
+    color: #70434d;
+    font-family: inherit;
+    text-align: left;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.service-option:hover {
+    background: #fff0f3;
+    transform: translateY(-2px);
+}
+
+.service-option.selected {
+    border: 2px solid #c9788d;
+    background: #fbe4e9;
+    box-shadow: 0 3px 10px rgba(201, 120, 141, .12);
+}
+
+.service-option img {
+    width: 48px;
+    height: 48px;
+    flex-shrink: 0;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid white;
+}
+
+.service-name {
+    flex: 1;
+    font-size: 12px;
+    font-weight: 500;
+}
+
+.service-check {
+    display: none;
+    width: 18px;
+    height: 18px;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: #c9788d;
+    color: white;
+    font-size: 11px;
+}
+
+.service-option.selected .service-check {
+    display: flex;
+}
+
+/* CHOOSE YOUR DESIGN */
+
+#designSection {
+    margin-top: 0 !important;
+    padding: 25px;
+    background: rgba(255, 250, 250, .9);
+    border: 1px solid #f0d2da;
+    border-radius: 24px;
+    box-shadow: 0 8px 22px rgba(184, 117, 134, .10);
+    position: relative;
+    overflow: hidden;
+}
+
+#designSection::before {
+    content: "✧";
+    position: absolute;
+    top: 12px;
+    right: 20px;
+    color: #d99baa;
+    font-size: 35px;
+    opacity: .6;
+}
+
+#designSection .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 23px;
+    font-style: italic;
+    color: #784451;
+}
+
+#designSection > p {
+    margin-bottom: 18px !important;
+    color: #94616c;
+    font-size: 13px !important;
+    line-height: 1.8;
+}
+
+.btn-pilih-katalog {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 85%;
+    margin: 18px auto;
+    padding: 13px 18px;
+    border-radius: 30px;
+    background: linear-gradient(135deg, #d58b9e, #b96880);
+    color: white !important;
+    font-size: 13px;
+    font-weight: 600;
+    text-decoration: none !important;
+    box-shadow: 0 5px 13px rgba(185, 104, 128, .2);
+    transition: .3s;
+}
+
+.btn-pilih-katalog:hover {
+    background: linear-gradient(135deg, #bd7186, #a95770);
+    transform: translateY(-2px);
+}
+
+/* PILIHAN KATALOG DAN CUSTOM */
+
+#customChoice {
+    margin-top: 20px !important;
+    padding-top: 15px;
+    border-top: 1px solid #f0dce1;
+}
+
+#customChoice label {
+    display: flex !important;
+    align-items: center;
+    gap: 9px;
+    margin-bottom: 13px !important;
+    color: #70434d;
+    font-size: 13px;
+    cursor: pointer;
+}
+
+#customChoice input[type="radio"] {
+    width: 17px;
+    height: 17px;
+    accent-color: #c9788d;
+}
+
+/* DESAIN TERPILIH */
+
+.desain-terpilih {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 15px;
+    margin-top: 18px !important;
+    border: 1px solid #f0d2da;
+    border-radius: 18px;
+    background: linear-gradient(135deg, #fff5f7, #fbe8ed);
+}
+
+.desain-terpilih p:first-child {
+    margin-bottom: 12px;
+    color: #784451;
+    font-size: 13px;
+}
+
+.desain-terpilih img {
+    width: 100% !important;
+    max-width: 210px;
+    height: 190px !important;
+    object-fit: cover;
+    border: 4px solid white;
+    border-radius: 16px !important;
+    box-shadow: 0 5px 15px rgba(112, 67, 77, .13);
+}
+
+.desain-terpilih p:last-child {
+    margin-top: 12px;
+    color: #784451;
+    font-family: 'Playfair Display', serif;
+    font-size: 17px;
+    font-style: italic;
+}
+
+/* FORM CUSTOM */
+
+#customDesignFields {
+    padding: 16px;
+    background: #fff7f8;
+    border: 1px solid #f0d2da;
+    border-radius: 16px;
+}
+
+#customDesignFields label {
+    display: block !important;
+    margin: 12px 0 8px !important;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+#customDesignFields input,
+#customDesignFields textarea {
+    width: 100%;
+    padding: 11px;
+    border: 1px solid #e9c6d0;
+    border-radius: 10px;
+    background: white;
+    color: #70434d;
+    font-family: inherit;
+}
+
+#customDesignFields textarea {
+    min-height: 95px;
+    resize: vertical;
+}
+
+#customDesignFields small {
+    display: block;
+    margin-top: 8px;
+    color: #a47b85;
+    font-size: 11px;
+}
+
+/* KATALOG */
+
+.katalog-grid {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 12px;
+    margin-top: 12px;
+}
+
+.katalog-option {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 9px;
+    border: 1px solid #ead2d8;
+    border-radius: 12px;
+    background: white;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.katalog-option:has(input:checked) {
+    border: 2px solid #b87586;
+    background: #fff4f6;
+}
+
+.katalog-option img {
+    width: 100%;
+    height: 120px;
+    border-radius: 8px;
+    object-fit: cover;
+}
+
+.katalog-option span {
+    color: #493b3b;
+    font-size: 12px;
+    text-align: center;
+}
+
+/* KALENDER */
+
+.calendar-box {
+    padding: 18px;
+    background: rgba(255, 255, 255, .7);
+    border: 1px solid #f1d4db;
+    border-radius: 22px;
+    box-shadow: 0 4px 12px rgba(180, 115, 132, .06);
+}
+
+.calendar-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 15px;
+}
+
+.calendar-header h3 {
+    font-size: 15px;
+    font-weight: 600;
+}
+
+.calendar-header button {
+    border: none;
+    background: transparent;
+    color: #70434d;
+    font-size: 24px;
+    cursor: pointer;
+}
+
+.calendar-days,
+.calendar-dates {
+    display: grid;
+    grid-template-columns: repeat(7, 1fr);
+    gap: 7px 3px;
+    text-align: center;
+}
+
+.calendar-days span {
+    padding-bottom: 8px;
+    font-size: 11px;
+    font-weight: 600;
+}
+
+.calendar-dates button {
+    width: 32px;
+    height: 32px;
+    margin: auto;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: #70434d;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+}
+
+.calendar-dates button:hover:not(:disabled) {
+    background: #f4d4dc;
+}
+
+.calendar-dates button.selected {
+    background: #c9788d;
+    color: white;
+}
+
+.calendar-dates button:disabled {
+    color: #d9c5ca;
+    cursor: not-allowed;
+}
+
+.calendar-dates button.today {
+    border: 1px solid #c9788d;
+}
+
+/* PILIH JAM */
+
+.time-options {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+}
+
+.time-option {
+    padding: 12px 5px;
+    border: 1px solid #efcbd3;
+    border-radius: 30px;
+    background: rgba(255, 255, 255, .7);
+    color: #70434d;
+    font-family: inherit;
+    font-size: 12px;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.time-option:hover {
+    background: #f8dce3;
+}
+
+.time-option.selected {
+    background: #c9788d;
+    border-color: #c9788d;
+    color: white;
+}
+
+/* TOMBOL BOOKING */
+
+.confirm-button {
+    width: 100%;
+    margin-top: 25px;
+    padding: 15px;
+    border: none;
+    border-radius: 35px;
+    background: #c9788d;
+    color: white;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+    box-shadow: 0 5px 12px rgba(190, 110, 132, .2);
+    transition: .3s;
+}
+
+.confirm-button:hover {
+    background: #ad5e75;
+    transform: translateY(-2px);
+}
+
+.message {
+    margin: 15px 5%;
+    padding: 13px;
+    border-radius: 12px;
+    background: #f8dce3;
+    color: #75434d;
+    font-size: 13px;
+    text-align: center;
+    position: relative;
+    z-index: 2;
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 850px) {
+    .booking-content {
+        grid-template-columns: 1fr 1fr;
+        grid-template-areas:
+            "service design"
+            "time calendar";
+    }
+
+    .katalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (max-width: 600px) {
+    .booking-page {
+        padding: 8px;
+    }
+
+    .booking-navbar {
+        flex-direction: column;
+        gap: 15px;
+    }
+
+    .booking-menu {
+        gap: 12px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    .booking-menu a {
+        font-size: 11px;
+    }
+
+    .booking-heading h1 {
+        font-size: 29px;
+    }
+
+    .booking-content {
+        grid-template-columns: 1fr;
+        grid-template-areas:
+            "service"
+            "design"
+            "calendar"
+            "time";
+        gap: 22px;
+    }
+
+    #designSection {
+        padding: 20px;
+    }
+
+    .btn-pilih-katalog {
+        width: 100%;
+    }
+
+    .bow-one {
+        display: none;
+    }
+
+    .katalog-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
     </style>
 </head>
 
@@ -660,7 +1005,7 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 
         <!-- FORM -->
 
-        <form method="POST" action="booking.php" id="bookingForm">
+        <form method="POST" action="booking.php" id="bookingForm" enctype="multipart/form-data">
 
             <input type="hidden" name="layanan" id="selectedService">
             <input type="hidden" name="tanggal" id="selectedDate">
@@ -668,57 +1013,124 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 
             <div class="booking-content">
 
-                <!-- PILIH LAYANAN -->
+<!-- PILIH LAYANAN -->
+<div class="service-section">
+    <h3 class="section-title">Select Service</h3>
 
-                <div class="service-section">
+    <div class="service-options">
 
-                    <h3 class="section-title">Select Service</h3>
+        <button type="button" class="service-option" data-service="Nail Art">
+            <img src="../assets/images/02-nail-art.jpg" alt="Nail Art">
+            <span class="service-name">Nail Art</span>
+            <span class="service-check">✓</span>
+        </button>
 
-                    <button type="button" class="service-option selected"
-                        data-service="Nail Art">
+        <button type="button" class="service-option" data-service="Manicure">
+            <img src="../assets/images/03-manicure.jpg" alt="Manicure">
+            <span class="service-name">Manicure</span>
+            <span class="service-check">✓</span>
+        </button>
 
-                        <img src="../assets/images/02-nail-art.jpg" alt="Nail Art">
+        <button type="button" class="service-option" data-service="Pedicure">
+            <img src="../assets/images/04-pedicure.jpg" alt="Pedicure">
+            <span class="service-name">Pedicure</span>
+            <span class="service-check">✓</span>
+        </button>
 
-                        <span class="service-name">Nail Art</span>
+        <button type="button" class="service-option" data-service="Eyelash">
+            <img src="../assets/images/05-eyelash.jpg" alt="Eyelash">
+            <span class="service-name">Eyelash</span>
+            <span class="service-check">✓</span>
+        </button>
 
-                        <span class="service-check">✓</span>
+    </div>
+</div>
 
-                    </button>
+<!-- PILIHAN DESAIN -->
+<div id="designSection" style="display:none; margin-top:20px;">
 
-                    <button type="button" class="service-option"
-                        data-service="Manicure">
+    <h3 class="section-title">Choose Your Design</h3>
 
-                        <img src="../assets/images/03-manicure.jpg" alt="Manicure">
+    <p style="font-size:13px; margin-bottom:12px;">
+        Silakan pilih referensi desain sesuai layanan yang kamu inginkan.
+    </p>
 
-                        <span class="service-name">Manicure</span>
+    <a
+        href="gallery.php?mode=pilih&kategori=nail-art"
+        id="btnPilihKatalog"
+        class="btn-pilih-katalog"
+    >
+        <i class="fas fa-images"></i>
+        Lihat Katalog Gallery
+    </a>
+    
+<?php if ($judulDesainDipilih !== ''): ?>
 
-                        <span class="service-check">✓</span>
+    <div class="desain-terpilih" style="margin-top:15px;">
 
-                    </button>
+        <p><strong>Desain yang kamu pilih:</strong></p>
 
-                    <button type="button" class="service-option"
-                        data-service="Pedicure">
+        <img
+            src="<?= htmlspecialchars($gambarDesainDipilih) ?>"
+            alt="<?= htmlspecialchars($judulDesainDipilih) ?>"
+            style="width:150px; height:150px; object-fit:cover; border-radius:12px;"
+        >
 
-                        <img src="../assets/images/04-pedicure.jpg" alt="Pedicure">
+        <p>
+            <?= htmlspecialchars($judulDesainDipilih) ?>
+        </p>
 
-                        <span class="service-name">Pedicure</span>
+    </div>
 
-                        <span class="service-check">✓</span>
+<?php endif; ?>
 
-                    </button>
+<input type="hidden" name="judul_desain"
+       value="<?= htmlspecialchars($judulDesainDipilih, ENT_QUOTES) ?>">
 
-                    <button type="button" class="service-option"
-                        data-service="Eyelash">
+<input type="hidden" name="kategori_desain"
+       value="<?= htmlspecialchars($kategoriDesainDipilih, ENT_QUOTES) ?>">
 
-                        <img src="../assets/images/05-eyelash.jpg" alt="Eyelash">
+<input type="hidden" name="gambar_desain"
+       value="<?= htmlspecialchars($gambarDesainDipilih, ENT_QUOTES) ?>">
 
-                        <span class="service-name">Eyelash</span>
 
-                        <span class="service-check">✓</span>
+    <!-- CUSTOM KHUSUS NAIL ART -->
+    <div id="customChoice" style="display:none; margin-top:20px;">
 
-                    </button>
+        <label style="display:block; margin-bottom:10px;">
+            <input type="radio" name="jenis_desain" value="Katalog" checked>
+            Pilih dari Katalog
+        </label>
 
-                </div>
+        <label style="display:block; margin-bottom:10px;">
+            <input type="radio" name="jenis_desain" value="Custom">
+            Custom Design (Request Sendiri)
+        </label>
+
+        <div id="customDesignFields" style="display:none; margin-top:15px;">
+
+            <label>Upload Foto Referensi</label>
+
+            <input
+                type="file"
+                name="foto_referensi"
+                id="fotoReferensi"
+                accept="image/jpeg,image/png,image/webp"
+            >
+
+            <label>Deskripsikan Desain yang Diinginkan</label>
+
+            <textarea
+                name="deskripsi_custom"
+                id="deskripsiCustom"
+            ></textarea>
+
+            <small>JPG, PNG, atau WebP · Maks. 5 MB</small>
+
+        </div>
+    </div>
+
+</div>
 
                 <!-- KALENDER -->
 
@@ -823,28 +1235,106 @@ $teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 
 <script>
 
-    // PILIH LAYANAN
+// PILIH LAYANAN
 
-    const serviceButtons = document.querySelectorAll(".service-option");
-    const selectedService = document.getElementById("selectedService");
+const serviceButtons = document.querySelectorAll(".service-option");
+const selectedService = document.getElementById("selectedService");
+
+function pilihLayanan(namaLayanan) {
 
     serviceButtons.forEach(button => {
+        button.classList.remove("selected");
 
-        button.addEventListener("click", function() {
-
-            serviceButtons.forEach(item => item.classList.remove("selected"));
-
-            this.classList.add("selected");
-
-            selectedService.value = this.dataset.service;
-
-        });
-
+        if (button.dataset.service === namaLayanan) {
+            button.classList.add("selected");
+        }
     });
 
-    selectedService.value = "Nail Art";
+    selectedService.value = namaLayanan;
 
-    // KALENDER
+    updateDesignSection();
+}
+
+serviceButtons.forEach(button => {
+
+    button.addEventListener("click", function() {
+        pilihLayanan(this.dataset.service);
+    });
+
+});
+
+// PILIHAN DESAIN
+const designSection = document.getElementById("designSection");
+const customChoice = document.getElementById("customChoice");
+const customDesignFields = document.getElementById("customDesignFields");
+
+const btnPilihKatalog = document.getElementById("btnPilihKatalog");
+
+const designRadios = document.querySelectorAll(
+    'input[name="jenis_desain"]'
+);
+
+const fotoReferensi = document.getElementById("fotoReferensi");
+const deskripsiCustom = document.getElementById("deskripsiCustom");
+
+function updateDesignSection() {
+    const layanan = selectedService.value;
+
+    const kategori = {
+        "Nail Art": "nail-art",
+        "Manicure": "manicure",
+        "Pedicure": "pedicure",
+        "Eyelash": "eyelash"
+    };
+
+    const adaLayanan = kategori[layanan] !== undefined;
+    const isNailArt = layanan === "Nail Art";
+
+    designSection.style.display = adaLayanan ? "block" : "none";
+
+    customChoice.style.display = isNailArt ? "block" : "none";
+
+    btnPilihKatalog.href =
+        "gallery.php?mode=pilih&kategori=" + (kategori[layanan] || "nail-art");
+
+    const selectedRadio = document.querySelector(
+        'input[name="jenis_desain"]:checked'
+    );
+
+    const isCustom = isNailArt &&
+        selectedRadio &&
+        selectedRadio.value === "Custom";
+
+    customDesignFields.style.display = isCustom ? "block" : "none";
+
+    fotoReferensi.required = isCustom;
+    deskripsiCustom.required = isCustom;
+}
+
+designRadios.forEach(radio => {
+    radio.addEventListener("change", updateDesignSection);
+});
+
+updateDesignSection();
+// LAYANAN AWAL
+pilihLayanan("Nail Art");
+
+// KEMBALI DARI GALLERY
+
+const kategoriTerpilih = <?= json_encode($kategoriDesainDipilih) ?>;
+
+const layananBerdasarkanKategori = {
+    "nail-art": "Nail Art",
+    "manicure": "Manicure",
+    "pedicure": "Pedicure",
+    "eyelash": "Eyelash"
+};
+
+if (kategoriTerpilih && layananBerdasarkanKategori[kategoriTerpilih]) {
+    pilihLayanan(layananBerdasarkanKategori[kategoriTerpilih]);
+}
+
+// KALENDER
 
     const monthYear = document.getElementById("monthYear");
     const calendarDates = document.getElementById("calendarDates");
