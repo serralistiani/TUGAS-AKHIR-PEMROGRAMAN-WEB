@@ -10,6 +10,28 @@ if (!isset($_SESSION['customer_id'])) {
 
 require __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../config/storage_helper.php';
+
+// DESAIN YANG DIPILIH DARI GALLERY
+$desainKatalogId = filter_input(
+    INPUT_GET,
+    'desain_id',
+    FILTER_VALIDATE_INT
+);
+
+$judulDesainDipilih = trim($_GET['judul_desain'] ?? '');
+$kategoriDesainDipilih = trim($_GET['kategori_desain'] ?? '');
+$gambarDesainDipilih = trim($_GET['gambar_desain'] ?? '');
+
+$kategoriValid = ['nail-art', 'manicure', 'pedicure', 'eyelash'];
+
+if (!in_array($kategoriDesainDipilih, $kategoriValid, true)) {
+    $desainKatalogId = null;
+    $judulDesainDipilih = '';
+    $kategoriDesainDipilih = '';
+    $gambarDesainDipilih = '';
+}
+$namaCustomer = $_SESSION['customer_name'] ?? "";
+$teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 // AMBIL DESAIN NAIL ART DARI GALLERY
 $stmtKatalog = $pdo->prepare(
     "SELECT id, judul
@@ -33,6 +55,10 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
     $jam = trim($_POST["jam"] ?? "");
     $catatan = trim($_POST["catatan"] ?? "");
     $metodePembayaran = trim($_POST["metode_pembayaran"] ?? "");
+    $judulDesainDipilih = trim($_POST["judul_desain"] ?? "");
+$kategoriDesainDipilih = trim($_POST["kategori_desain"] ?? "");
+$gambarDesainDipilih = trim($_POST["gambar_desain"] ?? "");
+    
 
     // Pilihan desain hanya berlaku untuk layanan Nail Art
     $jenisDesain = ($layanan === "Nail Art")
@@ -47,151 +73,151 @@ if ($_SERVER["REQUEST_METHOD"] == "POST") {
         "13:00", "14:00", "15:00",
         "16:00", "17:00"
     ];
+    
 
-    // VALIDASI DATA BOOKING
-    if (
-        !$nama || !$telepon || !$layanan ||
-        !$tanggal || !$jam || !$metodePembayaran
-    ) {
-        $pesan = "Mohon lengkapi semua data booking.";
+// VALIDASI DATA BOOKING
+if (
+    !$nama || !$telepon || !$layanan ||
+    !$tanggal || !$jam || !$metodePembayaran
+) {
+    $pesan = "Mohon lengkapi semua data booking.";
 
-    } elseif (!in_array($metodePembayaran, [
-        "Transfer Bank", "QRIS", "Tunai"
-    ])) {
-        $pesan = "Metode pembayaran tidak valid.";
+} elseif (!in_array($metodePembayaran, [
+    "QRIS",
+    "Transfer Bank",
+    "Tunai di Studio"
+], true)) {
+    $pesan = "Metode pembayaran tidak valid.";
 
-    } elseif ($tanggal < date("Y-m-d")) {
-        $pesan = "Tanggal booking tidak boleh tanggal yang sudah lewat.";
+} elseif ($tanggal < date("Y-m-d")) {
+    $pesan = "Tanggal booking tidak boleh tanggal yang sudah lewat.";
 
-    } elseif (!in_array($jam, $jamTersedia)) {
-        $pesan = "Jam booking tidak valid.";
+} elseif (!in_array($jam, $jamTersedia)) {
+    $pesan = "Jam booking tidak valid.";
 
-    } elseif (
-        $layanan === "Nail Art" &&
-        !in_array($jenisDesain, ["Katalog", "Custom"])
-    ) {
-        $pesan = "Jenis desain tidak valid.";
+} elseif (
+    $layanan === "Nail Art" &&
+    !in_array($jenisDesain, ["Katalog", "Custom"])
+) {
+    $pesan = "Jenis desain tidak valid.";
 
-    } elseif (
-        $layanan !== "Nail Art" &&
-        $jenisDesain !== "Katalog"
-    ) {
-        $pesan = "Pilihan desain tidak valid.";
+} elseif (
+    $layanan !== "Nail Art" &&
+    $jenisDesain !== "Katalog"
+) {
+    $pesan = "Pilihan desain tidak valid.";
 
-    } elseif (
-        $layanan === "Nail Art" &&
-        $jenisDesain === "Custom" &&
-        $deskripsiCustom === ""
-    ) {
-        $pesan = "Silakan isi deskripsi desain custom.";
+} elseif (
+    $layanan === "Nail Art" &&
+    $jenisDesain === "Custom" &&
+    $deskripsiCustom === ""
+) {
+    $pesan = "Silakan isi deskripsi desain custom.";
 
-    } elseif (
-        $layanan === "Nail Art" &&
-        $jenisDesain === "Custom" &&
-        (
-            !isset($_FILES["foto_referensi"]) ||
-            $_FILES["foto_referensi"]["error"] !== UPLOAD_ERR_OK
-        )
-    ) {
-        $pesan = "Silakan unggah foto referensi desain.";
+} elseif (
+    $layanan === "Nail Art" &&
+    $jenisDesain === "Custom" &&
+    (
+        !isset($_FILES["foto_referensi"]) ||
+        $_FILES["foto_referensi"]["error"] !== UPLOAD_ERR_OK
+    )
+) {
+    $pesan = "Silakan unggah foto referensi desain.";
 
-    } else {
+} else {
 
-        try {
+    try {
 
-            // Mencari ID layanan
-            $stmt = $pdo->prepare(
-                "SELECT id FROM layanan WHERE nama = ?"
-            );
-            $stmt->execute([$layanan]);
-            $layananId = $stmt->fetchColumn();
+        // Mencari ID dan harga layanan
+        $stmt = $pdo->prepare(
+            "SELECT id, harga FROM layanan WHERE nama = ?"
+        );
+        $stmt->execute([$layanan]);
 
-            if (!$layananId) {
+        $dataLayanan = $stmt->fetch(PDO::FETCH_ASSOC);
 
-                $pesan = "Layanan tidak ditemukan.";
+        $layananId = $dataLayanan['id'] ?? null;
+        $totalHarga = $dataLayanan['harga'] ?? 0;
 
-            } else {
+        if (!$layananId) {
 
-                // Upload foto jika memilih Nail Art Custom
-                if (
-                    $layanan === "Nail Art" &&
-                    $jenisDesain === "Custom"
-                ) {
-                    $fotoReferensi = uploadCustomDesign(
-                        $_FILES["foto_referensi"]
-                    );
-                }
+            $pesan = "Layanan tidak ditemukan.";
 
-                // Menyimpan data booking ke database
-                $stmt = $pdo->prepare(
-                    "INSERT INTO pesanan (
-                        customer_id,
-                        layanan_id,
-                        nama,
-                        telepon,
-                        tanggal,
-                        jam,
-                        catatan,
-                        metode_pembayaran,
-                        jenis_desain,
-                        foto_referensi,
-                        deskripsi_custom
-                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)"
+        } else {
+
+            // Upload foto jika memilih Nail Art Custom
+            if (
+                $layanan === "Nail Art" &&
+                $jenisDesain === "Custom"
+            ) {
+                $fotoReferensi = uploadCustomDesign(
+                    $_FILES["foto_referensi"]
                 );
-
-                $stmt->execute([
-                    $_SESSION["customer_id"],
-                    $layananId,
-                    $nama,
-                    $telepon,
-                    $tanggal,
-                    $jam,
-                    $catatan,
-                    $metodePembayaran,
-                    $jenisDesain,
-                    $fotoReferensi,
-                    ($jenisDesain === "Custom")
-                        ? $deskripsiCustom
-                        : null
-                ]);
-
-                $pesan = "Booking berhasil dibuat! Terima kasih, "
-                    . htmlspecialchars($nama) . ".";
             }
 
-        } catch (PDOException $e) {
+            // Menyimpan data booking ke database
+$stmt = $pdo->prepare(
+    "INSERT INTO pesanan (
+        customer_id,
+        layanan_id,
+        nama,
+        telepon,
+        tanggal,
+        jam,
+        catatan,
+        total_harga,
+        jenis_desain,
+        foto_referensi,
+        deskripsi_custom,
+        desain_katalog_id,
+        judul_desain,
+        gambar_desain,
+        metode_pembayaran
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,?,?)
+    RETURNING id"
+);
 
-            // Jika jadwal sudah dipesan
-            if ($e->getCode() == "23505") {
-                $pesan = "Maaf, jam tersebut sudah dibooking. Silakan pilih jam lain.";
-            } else {
-                $pesan = "Terjadi kesalahan saat menyimpan booking. Silakan coba lagi.";
-            }
+$stmt->execute([
+    $_SESSION["customer_id"],
+    $layananId,
+    $nama,
+    $telepon,
+    $tanggal,
+    $jam,
+    $catatan,
+    $totalHarga,
+    $jenisDesain,
+    $fotoReferensi,
+    ($jenisDesain === "Custom") ? $deskripsiCustom : null,
+    ($jenisDesain === "Katalog") ? $desainKatalogId : null,
+    ($jenisDesain === "Katalog") ? $judulDesainDipilih : null,
+($jenisDesain === "Katalog") ? $gambarDesainDipilih : null,
+    $metodePembayaran
+]);
 
-        } catch (Exception $e) {
+// Mengambil ID pesanan
+$pesananId = $stmt->fetchColumn();
 
-           // Menampilkan penyebab upload gagal sementara untuk debugging
-            $pesan = "Gagal mengunggah foto: " . $e->getMessage();
+// Mengarahkan customer ke halaman My Bookings
+header("Location: my_bookings.php?bayar=" . $pesananId);
+exit;
         }
+
+    } catch (PDOException $e) {
+
+        if ($e->getCode() == "23505") {
+            $pesan = "Maaf, jam tersebut sudah dibooking. Silakan pilih jam lain.";
+        } else {
+            $pesan = "Terjadi kesalahan saat menyimpan booking. Silakan coba lagi.";
+        }
+
+    } catch (Exception $e) {
+
+        $pesan = "Gagal mengunggah foto: " . $e->getMessage();
     }
 }
-// DESAIN YANG DIPILIH DARI GALLERY
-$judulDesainDipilih = trim($_GET['judul_desain'] ?? '');
-$kategoriDesainDipilih = trim($_GET['kategori_desain'] ?? '');
-$gambarDesainDipilih = trim($_GET['gambar_desain'] ?? '');
-
-$kategoriValid = ['nail-art', 'manicure', 'pedicure', 'eyelash'];
-
-if (!in_array($kategoriDesainDipilih, $kategoriValid, true)) {
-    $judulDesainDipilih = '';
-    $kategoriDesainDipilih = '';
-    $gambarDesainDipilih = '';
 }
-
-$namaCustomer = $_SESSION['customer_name'] ?? "";
-$teleponCustomer = $_SESSION['customer_whatsapp'] ?? "";
 ?>
-
 
 <!DOCTYPE html>
 <html lang="id">
@@ -1193,39 +1219,53 @@ body {
 
             </div>
 
-            <!-- DATA PELANGGAN -->
+           
+<!-- DATA PELANGGAN -->
 
-            <div id="customerData" style="display:none; padding: 0 5% 35px; position:relative; z-index:2;">
+<div id="customerData" style="display:none; padding: 0 5% 35px; position:relative; z-index:2;">
 
-                <h3 class="section-title">Your Information</h3>
+    <h3 class="section-title">Your Information</h3>
 
-                <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:15px;">
+    <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:15px;">
 
-                    <input type="text" name="nama" placeholder="Full Name" value="<?= htmlspecialchars($namaCustomer) ?>" required
-                        style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
+        <input type="text" name="nama" placeholder="Full Name"
+            value="<?= htmlspecialchars($namaCustomer) ?>" required
+            style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
 
-                    <input type="tel" name="telepon" placeholder="Phone Number" value="<?= htmlspecialchars($teleponCustomer) ?>" required
-                        style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
-                    <select name="metode_pembayaran" required
-                       style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit; color:#70434d;">
+        <input type="tel" name="telepon" placeholder="Phone Number"
+            value="<?= htmlspecialchars($teleponCustomer) ?>" required
+            style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
 
-                        <option value="">Select Payment Method</option>
-                        <option value="Transfer Bank">Transfer Bank</option>
-                        <option value="QRIS">QRIS</option>
-                        <option value="Tunai">Tunai (Bayar di Studio)</option>
+        <input type="text" name="catatan" placeholder="Additional Notes (Optional)"
+            style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
 
-                   </select>
+    </div>
 
-                    <input type="text" name="catatan" placeholder="Additional Notes (Optional)"
-                        style="padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;">
+    <!-- PAYMENT METHOD -->
+    <div style="margin-top:15px;">
 
-                </div>
+        <label style="display:block; margin-bottom:10px; font-weight:600;">
+            Payment Method
+        </label>
 
-                <button type="submit" class="confirm-button">
-                    Submit Booking →
-                </button>
+        <select
+            name="metode_pembayaran"
+            required
+            style="width:100%; padding:13px; border:1px solid #efcbd3; border-radius:12px; font-family:inherit;"
+        >
+            <option value="">-- Pilih Metode Pembayaran --</option>
+            <option value="QRIS">QRIS</option>
+            <option value="Transfer Bank">Transfer Bank</option>
+            <option value="Tunai di Studio">Tunai di Studio</option>
+        </select>
 
-            </div>
+    </div>
+
+    <button type="submit" class="confirm-button">
+        Submit Booking →
+    </button>
+
+</div>
 
         </form>
 

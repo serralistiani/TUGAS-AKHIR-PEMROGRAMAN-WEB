@@ -4,3 +4,9 @@ config/database.php
 config/supabase_storage.php
 
 .DS_Store
+
+# File upload pengguna (jangan upload ke GitHub)
+assets/img/payments/
+assets/images/payment_proofs/
+assets/images/profiles/profile_*.jpg
+assets/images/reviews/review_*.jpg

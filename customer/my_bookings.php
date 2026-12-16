@@ -1,4 +1,5 @@
 
+
 <?php
 session_start();
 
@@ -9,88 +10,136 @@ if (!isset($_SESSION['customer_id'])) {
 
 require __DIR__ . '/../config/database.php';
 
-$id = (int) ($_POST['id'] ?? 0);
+$pesanUpload = "";
 
 // PROSES UPLOAD BUKTI PEMBAYARAN
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && $id > 0) {
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
+    $id = (int) ($_POST['id'] ?? 0);
+
+    // Periksa kepemilikan booking dan metode pembayaran
     $stmt = $pdo->prepare("
-        SELECT id FROM pesanan
+        SELECT id, metode_pembayaran, status_pembayaran
+        FROM pesanan
         WHERE id = ? AND customer_id = ?
     ");
+
     $stmt->execute([$id, $_SESSION['customer_id']]);
-    $pesanan = $stmt->fetch();
+    $pesanan = $stmt->fetch(PDO::FETCH_ASSOC);
 
     if (!$pesanan) {
-        exit("Pesanan tidak ditemukan.");
+        $pesanUpload = "Pesanan tidak ditemukan.";
+
+    } elseif (!in_array($pesanan['metode_pembayaran'], [
+        'QRIS',
+        'Transfer Bank'
+    ], true)) {
+        $pesanUpload = "Metode pembayaran ini tidak memerlukan upload bukti.";
+
+    } elseif ($pesanan['status_pembayaran'] === 'Sudah Dibayar') {
+        $pesanUpload = "Pembayaran sudah dikonfirmasi.";
+
+    } elseif (
+        !in_array($pesanan['status_pembayaran'], [
+            'Belum Dibayar',
+            'Ditolak'
+        ], true)
+    ) {
+        $pesanUpload = "Bukti pembayaran sedang menunggu verifikasi.";
+
+    } elseif (
+        !isset($_FILES['bukti']) ||
+        $_FILES['bukti']['error'] !== UPLOAD_ERR_OK
+    ) {
+        $pesanUpload = "Silakan pilih bukti pembayaran yang valid.";
+
+    } elseif ($_FILES['bukti']['size'] > 5 * 1024 * 1024) {
+        $pesanUpload = "Ukuran file maksimal 5 MB.";
+
+    } else {
+
+        $file = $_FILES['bukti']['tmp_name'];
+        $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file);
+
+        $format = [
+            'image/jpeg' => 'jpg',
+            'image/png' => 'png',
+            'image/webp' => 'webp'
+        ];
+
+        if (!isset($format[$mime])) {
+            $pesanUpload = "Format harus JPG, PNG, atau WEBP.";
+
+        } else {
+
+            $folder = __DIR__ . '/../assets/images/payment_proofs/';
+
+            if (!is_dir($folder)) {
+                mkdir($folder, 0755, true);
+            }
+
+            $namaFile = bin2hex(random_bytes(16)) . '.' . $format[$mime];
+
+            if (move_uploaded_file($file, $folder . $namaFile)) {
+
+                $path = 'assets/images/payment_proofs/' . $namaFile;
+
+                $stmt = $pdo->prepare("
+                    UPDATE pesanan
+                    SET bukti_pembayaran = ?,
+                        status_pembayaran = 'Menunggu Verifikasi'
+                    WHERE id = ? AND customer_id = ?
+                ");
+
+                $stmt->execute([
+                    $path,
+                    $id,
+                    $_SESSION['customer_id']
+                ]);
+
+                $_SESSION['pesan_upload'] =
+                    "Bukti pembayaran berhasil diunggah dan menunggu verifikasi.";
+
+                header("Location: my_bookings.php");
+                exit;
+
+            } else {
+                $pesanUpload = "Gagal menyimpan bukti pembayaran.";
+            }
+        }
     }
+}
 
-    if ($_FILES['bukti']['error'] !== UPLOAD_ERR_OK) {
-        exit("Silakan pilih bukti pembayaran yang valid.");
-    }
-
-    if ($_FILES['bukti']['size'] > 5 * 1024 * 1024) {
-        exit("Ukuran file maksimal 5 MB.");
-    }
-
-    $file = $_FILES['bukti']['tmp_name'];
-    $mime = (new finfo(FILEINFO_MIME_TYPE))->file($file);
-
-    $format = [
-        'image/jpeg' => 'jpg',
-        'image/png' => 'png',
-        'image/webp' => 'webp'
-    ];
-
-    if (!isset($format[$mime])) {
-        exit("Format harus JPG, PNG, atau WEBP.");
-    }
-
-    $folder = __DIR__ . '/../assets/images/';
-
-    if (!is_dir($folder)) {
-        mkdir($folder, 0755, true);
-    }
-
-    $namaFile = bin2hex(random_bytes(16)) . '.' . $format[$mime];
-
-    if (!move_uploaded_file($file, $folder . $namaFile)) {
-        exit("Gagal menyimpan bukti pembayaran.");
-    }
-
-    $path = 'assets/images/' . $namaFile;
-
-    $stmt = $pdo->prepare("
-        UPDATE pesanan
-        SET bukti_pembayaran = ?,
-            status_pembayaran = 'Menunggu Verifikasi'
-        WHERE id = ? AND customer_id = ?
-    ");
-
-    $stmt->execute([
-        $path,
-        $id,
-        $_SESSION['customer_id']
-    ]);
-
-    header("Location: my_bookings.php?sukses=1");
-    exit;
+// PESAN HASIL UPLOAD
+if (isset($_SESSION['pesan_upload'])) {
+    $pesanUpload = $_SESSION['pesan_upload'];
+    unset($_SESSION['pesan_upload']);
 }
 
 // AMBIL RIWAYAT BOOKING
 $stmt = $pdo->prepare("
-    SELECT l.nama AS layanan, l.harga,
-           p.id, p.tanggal, p.jam, p.status,
-           p.metode_pembayaran, p.status_pembayaran,
-           p.bukti_pembayaran
+    SELECT
+        l.nama AS layanan,
+        COALESCE(p.total_harga, l.harga) AS harga,
+        p.id,
+        p.tanggal,
+        p.jam,
+        p.status,
+        p.metode_pembayaran,
+        p.status_pembayaran,
+        p.bukti_pembayaran,
+        p.jenis_desain,
+        p.foto_referensi,
+        p.desain_katalog_id,
+        p.judul_desain,
+        p.gambar_desain
     FROM pesanan p
     JOIN layanan l ON l.id = p.layanan_id
     WHERE p.customer_id = ?
     ORDER BY p.tanggal DESC, p.jam DESC
 ");
-
 $stmt->execute([$_SESSION['customer_id']]);
-$riwayat = $stmt->fetchAll();
+$riwayat = $stmt->fetchAll(PDO::FETCH_ASSOC);
 ?>
 
 <!DOCTYPE html>
@@ -332,85 +381,251 @@ body:has(#my-bookings) .booking-navbar {
     z-index: 1;
 }
 
+
 /* =================================
-   RIWAYAT BOOKING
+   MY BOOKINGS - NEW DESIGN
 ================================= */
 
-.riwayat-list {
-    max-width: 760px;
+.booking-filters {
+    max-width: 1250px;
+    margin: 35px auto 28px;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    flex-wrap: wrap;
+}
+
+.filter-btn {
+    min-width: 150px;
+    padding: 14px 22px;
+    border: 1px solid #f0d1da;
+    border-radius: 35px;
+    background: rgba(255,255,255,0.55);
+    color: #80515f;
+    font-family: 'Poppins', sans-serif;
+    font-size: 14px;
+    cursor: pointer;
+    transition: 0.3s;
+}
+
+.filter-btn:hover,
+.filter-btn.active {
+    background: #c97891;
+    color: white;
+    border-color: #c97891;
+}
+
+.booking-list {
+    max-width: 1250px;
     margin: 0 auto;
     display: grid;
-    gap: 12px;
+    gap: 22px;
 }
 
-.riwayat-item {
-    display: flex;
-    justify-content: space-between;
+.booking-card {
+    display: grid;
+    grid-template-columns: minmax(220px, 0.9fr) minmax(280px, 1.15fr) minmax(220px, 0.85fr);
+    gap: 25px;
     align-items: center;
-    gap: 15px;
-    background: #fffdfd;
-    padding: 22px 24px;
-    border-radius: 20px;
-    border: 1px solid #f3dde3;
-    box-shadow: 0 8px 25px rgba(145,85,105,0.09);
+    padding: 28px;
+    background: rgba(255,253,253,0.96);
+    border: 1px solid #f2d6df;
+    border-radius: 28px;
+    box-shadow: 0 10px 30px rgba(145,85,105,0.10);
 }
 
-.riwayat-item h3 {
-    font-family: 'Playfair Display', serif;
-    font-size: 18px;
+.booking-detail {
+    min-width: 0;
+    padding-right: 22px;
+    border-right: 1px solid #efcbd5;
+}
+
+.booking-detail h3 {
+    margin: 0 0 16px;
     color: #70434d;
-    margin-bottom: 4px;
+    font-family: 'Playfair Display', serif;
+    font-size: 25px;
 }
 
-.riwayat-item p {
+.booking-detail p {
+    margin: 10px 0;
+    color: #80515f;
+    font-size: 14px;
+    line-height: 1.6;
+}
+
+.booking-detail i {
+    width: 25px;
+    color: #a65e75;
+}
+
+.booking-payment {
+    min-width: 0;
+}
+
+.payment-heading {
+    margin-bottom: 15px;
+    padding: 12px 16px;
+    border-radius: 16px;
+    background: #fce4eb;
+    color: #70434d;
+    font-size: 17px;
+    font-weight: 600;
+}
+
+.payment-content {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    flex-wrap: wrap;
+}
+
+.qris-placeholder {
+    width: 145px;
+    height: 145px;
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    border: 1px solid #edcbd5;
+    border-radius: 18px;
+    background:
+        repeating-conic-gradient(#70434d 0% 25%, #fff 0% 50%) 50% / 12px 12px;
+    box-shadow: inset 0 0 0 8px white;
+    text-align: center;
+}
+
+.qris-placeholder span {
+    padding: 5px 7px;
+    background: white;
+    color: #a34f69;
+    font-size: 11px;
+    font-weight: 700;
+    line-height: 1.4;
+}
+
+.qris-note {
+    flex: 1;
+    min-width: 130px;
+}
+
+.qris-note h4 {
+    margin: 0 0 10px;
+    color: #70434d;
+    font-size: 15px;
+}
+
+.qris-note p,
+.transfer-info p {
+    margin: 7px 0;
+    color: #80515f;
     font-size: 13px;
-    color: #94616c;
 }
 
-.riwayat-badge {
-    padding: 7px 15px;
-    border-radius: 20px;
+.total-price {
+    color: #c97891 !important;
+    font-size: 23px !important;
+    font-weight: 700;
+}
+
+.transfer-info {
+    padding: 15px;
+    border: 1px solid #f0d1da;
+    border-radius: 16px;
+    background: #fff8fa;
+}
+
+.transfer-info strong {
+    color: #70434d;
+}
+
+.simulation-note {
+    margin-top: 10px;
+    color: #a06c7b;
+    font-size: 11px;
+    font-style: italic;
+}
+
+.cash-info {
+    padding: 18px;
+    border-radius: 16px;
+    background: #fff4e5;
+    color: #805c35;
+    font-size: 13px;
+    line-height: 1.7;
+}
+
+.payment-actions {
+    min-width: 0;
+}
+
+.booking-status {
+    display: inline-block;
+    margin-bottom: 15px;
+    padding: 10px 16px;
+    border-radius: 25px;
+    background: #fff1cc;
+    color: #936c16;
     font-size: 12px;
-    font-weight: 500;
-    white-space: nowrap;
+    font-weight: 600;
 }
 
-.riwayat-pending {
-    background: #fff4d6;
-    color: #a07818;
+.booking-status.confirmed {
+    background: #e4f3e7;
+    color: #36764b;
 }
 
-.riwayat-dikonfirmasi {
-    background: #e3efff;
-    color: #3466a8;
+.booking-status.completed {
+    background: #e4f3e7;
+    color: #36764b;
 }
 
-.riwayat-selesai {
-    background: #e5f6ea;
-    color: #2f7a4a;
-}
-
-.riwayat-dibatalkan {
-    background: #fdecef;
+.booking-status.cancelled {
+    background: #fde8ec;
     color: #b0374f;
 }
 
-.riwayat-kosong {
-    text-align: center;
-    font-size: 13px;
-    color: #94616c;
+.payment-instructions {
+    padding: 17px;
+    border-radius: 17px;
+    background: #fce8ee;
+    color: #70434d;
+    font-size: 12px;
+    line-height: 1.7;
 }
 
-/* TOMBOL UPLOAD */
+.payment-instructions h4 {
+    margin: 0 0 8px;
+    font-size: 14px;
+}
+
+.payment-instructions ol {
+    margin: 0;
+    padding-left: 20px;
+}
+
+.payment-instructions li {
+    margin-bottom: 5px;
+}
+
+.form-upload {
+    margin-top: 14px;
+}
+
 .btn-upload {
     display: inline-block;
-    margin-top: 10px;
-    padding: 10px 18px;
+    width: 100%;
+    padding: 12px 16px;
+    border: none;
+    border-radius: 28px;
     background: #c97891;
     color: white;
-    text-decoration: none;
-    border-radius: 25px;
-    font-size: 13px;
+    text-align: center;
+    font-family: 'Poppins', sans-serif;
+    font-size: 12px;
+    cursor: pointer;
     transition: 0.3s;
 }
 
@@ -418,31 +633,93 @@ body:has(#my-bookings) .booking-navbar {
     background: #ad5e75;
 }
 
-.form-upload {
-    margin-top: 12px;
-}
-
 .btn-kirim {
-    margin-top: 8px;
-    padding: 10px 18px;
+    width: 100%;
+    margin-top: 9px;
+    padding: 11px;
     border: none;
     border-radius: 25px;
     background: #80515f;
     color: white;
     font-family: 'Poppins', sans-serif;
-    font-size: 12px;
     cursor: pointer;
-}
-
-.btn-kirim:hover {
-    background: #70434d;
 }
 
 .nama-file {
     display: block;
-    margin-top: 7px;
-    font-size: 11px;
+    margin-top: 8px;
     color: #94616c;
+    font-size: 11px;
+    overflow-wrap: anywhere;
+}
+
+.upload-success {
+    margin-top: 12px;
+    color: #36764b;
+    font-size: 12px;
+    font-weight: 600;
+}
+
+.upload-alert {
+    max-width: 1250px;
+    margin: 15px auto;
+    padding: 13px 18px;
+    border-radius: 14px;
+    background: #e5f6ea;
+    color: #36764b;
+    font-size: 13px;
+}
+
+.no-booking {
+    padding: 35px;
+    text-align: center;
+    color: #94616c;
+    background: #fffdfd;
+    border-radius: 20px;
+}
+
+.booking-card[hidden] {
+    display: none;
+}
+
+/* RESPONSIVE BOOKING CARD */
+@media (max-width: 1000px) {
+    .booking-card {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    .booking-detail {
+        border-right: none;
+        border-bottom: 1px solid #efcbd5;
+        padding: 0 0 18px;
+        grid-column: 1 / -1;
+    }
+
+    .payment-actions {
+        grid-column: 1 / -1;
+    }
+}
+
+@media (max-width: 600px) {
+    .booking-card {
+        grid-template-columns: 1fr;
+        padding: 20px;
+    }
+
+    .booking-detail,
+    .payment-actions {
+        grid-column: auto;
+    }
+
+    .payment-content {
+        align-items: flex-start;
+    }
+
+    .filter-btn {
+        min-width: 125px;
+        padding: 11px 14px;
+        font-size: 12px;
+    }
 }
 
 /* =================================
@@ -497,6 +774,61 @@ body:has(#my-bookings) .booking-navbar {
         align-items: flex-start;
     }
 }
+/* FOTO DAN DETAIL BOOKING */
+.booking-overview {
+    display: flex;
+    align-items: center;
+    gap: 22px;
+    min-width: 0;
+}
+
+.booking-image {
+    width: 170px;
+    min-width: 150px;
+    height: 260px;
+    object-fit: cover;
+    border-radius: 20px;
+    border: 1px solid #f3dde3;
+    box-shadow: 0 5px 15px rgba(145, 85, 105, 0.10);
+}
+
+.booking-detail {
+    flex: 1;
+    min-width: 0;
+}
+
+/* RESPONSIVE */
+@media (max-width: 1100px) {
+    .booking-overview {
+        align-items: flex-start;
+    }
+
+    .booking-image {
+        width: 125px;
+        min-width: 125px;
+        height: 200px;
+    }
+}
+
+@media (max-width: 600px) {
+    .booking-overview {
+        width: 100%;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .booking-image {
+        width: 100%;
+        height: 220px;
+    }
+}
+.nama-desain {
+    font-size: 13px;
+    color: #B87586;
+    font-weight: 500;
+    margin-top: 5px;
+    margin-bottom: 12px;
+}
 </style>
 </head>
 
@@ -540,116 +872,437 @@ body:has(#my-bookings) .booking-navbar {
 
     </nav>
 
-    <!-- MY BOOKINGS -->
-    <section class="naile-services" id="my-bookings">
+    
+<!-- MY BOOKINGS -->
+<section class="naile-services" id="my-bookings">
 
-        <div class="naile-section-heading">
-            <h2>My Bookings</h2>
-            <p>Your appointment history and status.</p>
+    <div class="naile-section-heading">
+        <h2>My Bookings</h2>
+        <p>Your appointment history and status.</p>
+    </div>
+
+    <!-- FILTER BOOKING -->
+    <div class="booking-filters">
+
+        <button type="button" class="filter-btn active" data-filter="all">
+            <i class="fa-regular fa-calendar"></i> All Bookings
+        </button>
+
+        <button type="button" class="filter-btn" data-filter="pending">
+            <i class="fa-regular fa-clock"></i> Pending
+        </button>
+
+        <button type="button" class="filter-btn" data-filter="confirmed">
+            <i class="fa-regular fa-circle-check"></i> Confirmed
+        </button>
+
+        <button type="button" class="filter-btn" data-filter="completed">
+            <i class="fa-solid fa-check-double"></i> Completed
+        </button>
+
+        <button type="button" class="filter-btn" data-filter="cancelled">
+            <i class="fa-regular fa-circle-xmark"></i> Cancelled
+        </button>
+
+    </div>
+
+    <?php if ($pesanUpload): ?>
+        <div class="upload-alert">
+            <?= htmlspecialchars($pesanUpload) ?>
+        </div>
+    <?php endif; ?>
+
+    <?php if (!$riwayat): ?>
+
+        <div class="no-booking">
+            You have no bookings yet.
         </div>
 
-        <?php if (!$riwayat): ?>
+    <?php else: ?>
 
-            <p class="riwayat-kosong">
-                You have no bookings yet.
-            </p>
+        <div class="booking-list">
 
-        <?php else: ?>
+            <?php foreach ($riwayat as $row): ?>
 
-            <div class="riwayat-list">
+                <?php
+                $statusAsli = strtolower(trim($row['status'] ?? ''));
 
-                <?php foreach ($riwayat as $row): ?>
+                if (in_array($statusAsli, ['pending', 'menunggu konfirmasi'])) {
+                    $filterStatus = 'pending';
+                    $labelStatus = 'Pending';
+                    $classStatus = '';
+                } elseif (in_array($statusAsli, ['confirmed', 'dikonfirmasi', 'disetujui'])) {
+                    $filterStatus = 'confirmed';
+                    $labelStatus = 'Confirmed';
+                    $classStatus = 'confirmed';
+                } elseif (in_array($statusAsli, ['completed', 'selesai'])) {
+                    $filterStatus = 'completed';
+                    $labelStatus = 'Completed';
+                    $classStatus = 'completed';
+                } elseif (in_array($statusAsli, ['cancelled', 'canceled', 'dibatalkan'])) {
+                    $filterStatus = 'cancelled';
+                    $labelStatus = 'Cancelled';
+                    $classStatus = 'cancelled';
+                } else {
+                    $filterStatus = 'pending';
+                    $labelStatus = htmlspecialchars($row['status'] ?? 'Pending');
+                    $classStatus = '';
+                }
 
-                    <div class="riwayat-item">
+                $metode = $row['metode_pembayaran'] ?? '';
+                $statusBayar = $row['status_pembayaran'] ?? 'Belum Dibayar';
 
-                        <div>
-                            <h3><?= htmlspecialchars($row['layanan']) ?></h3>
+                $bolehUpload =
+                    in_array($metode, ['QRIS', 'Transfer Bank'], true) &&
+                    in_array($statusBayar, ['Belum Dibayar', 'Ditolak'], true) &&
+                    !in_array($filterStatus, ['cancelled', 'completed'], true);
+                // FOTO BERDASARKAN JENIS LAYANAN
+$daftarGambar = [
+    'Nail Art' => '02-nail-art.jpg',
+    'Manicure' => '03-manicure.jpg',
+    'Pedicure' => '04-pedicure.jpg',
+    'Eyelash'  => '05-eyelash.jpg'
+];
 
-                            <p>
-                                <?= date('d M Y', strtotime($row['tanggal'])) ?>
-                                · <?= substr($row['jam'], 0, 5) ?>
-                                · Rp<?= number_format($row['harga'], 0, ',', '.') ?>
-                            </p>
+// MENENTUKAN GAMBAR BOOKING
+if (
+    $row['jenis_desain'] === 'Katalog' &&
+    !empty($row['gambar_desain'])
+) {
+    $gambarLayanan = $row['gambar_desain'];
 
-                            <p>
-                                Metode:
-                                <?= htmlspecialchars($row['metode_pembayaran'] ?? '-') ?>
-                            </p>
+} elseif (
+    $row['jenis_desain'] === 'Custom' &&
+    !empty($row['foto_referensi'])
+) {
+    $gambarLayanan = $row['foto_referensi'];
 
-                            <p>
-                                Pembayaran:
-                                <strong>
-                                    <?= htmlspecialchars($row['status_pembayaran'] ?? 'Belum Dibayar') ?>
-                                </strong>
-                            </p>
+} else {
+    $gambarLayanan = '../assets/images/' .
+        ($daftarGambar[$row['layanan']] ?? '02-nail-art.jpg');
+}
+                ?>
+                
 
-                            <?php if (empty($row['bukti_pembayaran']) || $row['status_pembayaran'] === 'Ditolak'): ?>
+                <article class="booking-card"
+                    data-status="<?= htmlspecialchars($filterStatus) ?>">
 
-    <form action="my_bookings.php" method="POST"
-          enctype="multipart/form-data" class="form-upload">
+<!-- BOOKING OVERVIEW -->
+<div class="booking-overview">
 
-        <input type="hidden" name="id"
-               value="<?= (int)$row['id'] ?>">
+  <img
+    src="<?= htmlspecialchars($gambarLayanan) ?>"
+    alt="<?= htmlspecialchars($row['judul_desain'] ?: $row['layanan']) ?>"
+    class="booking-image"
+>
 
-        <input type="file" name="bukti"
-               id="bukti<?= (int)$row['id'] ?>"
-               accept="image/jpeg,image/png,image/webp"
-               hidden required>
+    <!-- BOOKING DETAILS -->
+    <div class="booking-detail">
 
-        <button type="button" class="btn-upload"
-                onclick="document.getElementById('bukti<?= (int)$row['id'] ?>').click()">
-            <i class="fa-solid fa-camera"></i>
-            Pilih Bukti Pembayaran
-        </button>
+    <h3>
+    <?= htmlspecialchars($row['layanan']) ?>
+    <i class="fa-solid fa-ribbon"></i>
+</h3>
 
-        <span class="nama-file"
-              id="nama<?= (int)$row['id'] ?>"></span>
+<?php if (!empty($row['judul_desain'])): ?>
+    <p class="nama-desain">
+        Desain: <?= htmlspecialchars($row['judul_desain']) ?>
+    </p>
+<?php endif; ?>
 
-        <button type="submit" class="btn-kirim"
-                id="kirim<?= (int)$row['id'] ?>" hidden>
-            Kirim Bukti
-        </button>
+                        <p>
+                            <i class="fa-regular fa-calendar"></i>
+                            <?= date('d M Y', strtotime($row['tanggal'])) ?>
+                        </p>
 
-    </form>
+                        <p>
+                            <i class="fa-regular fa-clock"></i>
+                            <?= substr($row['jam'], 0, 5) ?>
+                        </p>
 
-                            <?php else: ?>
+                        <p>
+                            <i class="fa-regular fa-credit-card"></i>
+                            Metode Pembayaran:<br>
+                            <strong>
+                                <?= htmlspecialchars($metode ?: '-') ?>
+                            </strong>
+                        </p>
 
-                                <p>Bukti pembayaran sudah diunggah.</p>
+                        <p>
+                            <i class="fa-solid fa-receipt"></i>
+                            Total:
+                            <strong>
+                                Rp<?= number_format($row['harga'], 0, ',', '.') ?>
+                            </strong>
+                        </p>
 
-                            <?php endif; ?>
+                        </div>
+                        <!-- END BOOKING DETAILS -->
+
+                    </div>
+                    <!-- END BOOKING OVERVIEW -->
+
+                    <!-- PAYMENT INFORMATION -->
+                    <div class="booking-payment">
+
+                        <div class="payment-heading">
+                            <i class="fa-regular fa-credit-card"></i>
+                            Payment Information
                         </div>
 
-                        <span class="riwayat-badge riwayat-<?= strtolower($row['status']) ?>">
-                            <?= htmlspecialchars($row['status']) ?>
-                        </span>
+                        <?php if ($metode === 'QRIS'): ?>
+
+                            <div class="payment-content">
+
+                                <div class="qris-placeholder">
+                                    <span>
+                                        QRIS<br>
+                                        SIMULASI<br>
+                                        TIDAK DAPAT DIPINDAI
+                                    </span>
+                                </div>
+
+                                <div class="qris-note">
+                                    <h4>QRIS Payment</h4>
+
+                                    <p>Total Pembayaran:</p>
+
+                                    <p class="total-price">
+                                        Rp<?= number_format($row['harga'], 0, ',', '.') ?>
+                                    </p>
+
+                                    <p class="simulation-note">
+                                        QR hanya ilustrasi tampilan, bukan kode pembayaran aktif.
+                                    </p>
+                                </div>
+
+                            </div>
+
+                        <?php elseif ($metode === 'Transfer Bank'): ?>
+
+                            <div class="transfer-info">
+
+                                <p><strong>Transfer ke:</strong></p>
+
+                                <p>
+                                    <strong>Bank BCA (Simulasi)</strong><br>
+                                    1234 5678 90<br>
+                                    a.n. Nailé Beauty Studio
+                                </p>
+
+                                <p>Total Pembayaran:</p>
+
+                                <p class="total-price">
+                                    Rp<?= number_format($row['harga'], 0, ',', '.') ?>
+                                </p>
+
+                                <p class="simulation-note">
+                                    Informasi rekening hanya contoh, bukan rekening aktif.
+                                </p>
+
+                            </div>
+
+                        <?php elseif ($metode === 'Tunai di Studio'): ?>
+
+                            <div class="cash-info">
+                                <strong>
+                                    <i class="fa-solid fa-money-bill-wave"></i>
+                                    Cash Payment
+                                </strong>
+
+                                <p>
+                                    Silakan lakukan pembayaran secara tunai
+                                    langsung di Nailé Beauty Studio saat kunjungan.
+                                </p>
+
+                                <strong>
+                                    Total: Rp<?= number_format($row['harga'], 0, ',', '.') ?>
+                                </strong>
+                            </div>
+
+                        <?php else: ?>
+
+                            <p class="qris-note">
+                                Informasi metode pembayaran belum tersedia.
+                            </p>
+
+                        <?php endif; ?>
 
                     </div>
 
-                <?php endforeach; ?>
+                    <!-- PAYMENT STATUS & ACTIONS -->
+                    <div class="payment-actions">
 
-            </div>
+                        <span class="booking-status <?= $classStatus ?>">
+                            <?= htmlspecialchars($labelStatus) ?>
+                        </span>
 
-        <?php endif; ?>
+                        <div class="payment-instructions">
 
-    </section>
+                            <h4>Payment Instructions:</h4>
+
+                            <?php if ($metode === 'QRIS'): ?>
+
+                                <ol>
+                                    <li>Gunakan QRIS pembayaran resmi dari studio.</li>
+                                    <li>Lakukan pembayaran sesuai total tagihan.</li>
+                                    <li>Unggah bukti pembayaran di bawah ini.</li>
+                                </ol>
+
+                            <?php elseif ($metode === 'Transfer Bank'): ?>
+
+                                <ol>
+                                    <li>Transfer ke rekening yang diberikan studio.</li>
+                                    <li>Pastikan nominal sesuai total tagihan.</li>
+                                    <li>Unggah bukti transfer di bawah ini.</li>
+                                </ol>
+
+                            <?php elseif ($metode === 'Tunai di Studio'): ?>
+
+                                <ol>
+                                    <li>Datang ke studio sesuai jadwal booking.</li>
+                                    <li>Lakukan pembayaran tunai kepada admin.</li>
+                                </ol>
+
+                            <?php endif; ?>
+
+                        </div>
+
+                        <p>
+                            <strong>Pembayaran:</strong>
+                            <?= htmlspecialchars($statusBayar) ?>
+                        </p>
+
+                        <?php if ($bolehUpload): ?>
+
+                            <form action="my_bookings.php"
+                                method="POST"
+                                enctype="multipart/form-data"
+                                class="form-upload">
+
+                                <input type="hidden" name="id"
+                                    value="<?= (int)$row['id'] ?>">
+
+                                <input type="file" name="bukti"
+                                    id="bukti<?= (int)$row['id'] ?>"
+                                    accept="image/jpeg,image/png,image/webp"
+                                    hidden required>
+
+                                <button type="button" class="btn-upload"
+                                    onclick="document.getElementById('bukti<?= (int)$row['id'] ?>').click()">
+
+                                    <i class="fa-solid fa-cloud-arrow-up"></i>
+                                    Upload Bukti Pembayaran
+
+                                </button>
+
+                                <span class="nama-file"
+                                    id="nama<?= (int)$row['id'] ?>"></span>
+
+                                <button type="submit" class="btn-kirim"
+                                    id="kirim<?= (int)$row['id'] ?>" hidden>
+                                    Kirim Bukti Pembayaran
+                                </button>
+
+                            </form>
+
+                        <?php elseif ($statusBayar === 'Menunggu Verifikasi'): ?>
+
+                            <p class="upload-success">
+                                <i class="fa-regular fa-circle-check"></i>
+                                Bukti pembayaran sudah diunggah. Menunggu verifikasi.
+                            </p>
+
+                        <?php elseif ($statusBayar === 'Sudah Dibayar'): ?>
+
+                            <p class="upload-success">
+                                <i class="fa-solid fa-circle-check"></i>
+                                Pembayaran telah dikonfirmasi.
+                            </p>
+
+                        <?php endif; ?>
+
+                    </div>
+
+                </article>
+
+            <?php endforeach; ?>
+
+        </div>
+
+        <p class="no-booking" id="filterEmpty" hidden>
+            No bookings found in this category.
+        </p>
+
+    <?php endif; ?>
+
+</section>
+
 <script>
+
+// FILTER BOOKING
+const filterButtons = document.querySelectorAll('.filter-btn');
+const bookingCards = document.querySelectorAll('.booking-card');
+const filterEmpty = document.getElementById('filterEmpty');
+
+filterButtons.forEach(button => {
+
+    button.addEventListener('click', function () {
+
+        filterButtons.forEach(item => item.classList.remove('active'));
+        this.classList.add('active');
+
+        const filter = this.dataset.filter;
+        let jumlahTampil = 0;
+
+        bookingCards.forEach(card => {
+
+            const status = card.dataset.status;
+
+            if (filter === 'all' || filter === status) {
+                card.hidden = false;
+                jumlahTampil++;
+            } else {
+                card.hidden = true;
+            }
+
+        });
+
+        if (filterEmpty) {
+            filterEmpty.hidden = jumlahTampil !== 0;
+        }
+
+    });
+
+});
+
+
+// PILIH FILE BUKTI PEMBAYARAN
 document.querySelectorAll('.form-upload input[type="file"]').forEach(input => {
 
     input.addEventListener('change', function () {
+
         const id = this.id.replace('bukti', '');
+
         const namaFile = document.getElementById('nama' + id);
         const tombolKirim = document.getElementById('kirim' + id);
 
         if (this.files.length > 0) {
+
             namaFile.textContent = this.files[0].name;
             tombolKirim.hidden = false;
+
         } else {
+
             namaFile.textContent = '';
             tombolKirim.hidden = true;
+
         }
+
     });
 
 });
+
 </script>
 </body>
 </html>

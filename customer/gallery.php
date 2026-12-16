@@ -65,10 +65,11 @@ $hasil = $pdo->query("SELECT id, judul, kategori FROM galeri ORDER BY id DESC")-
 
 foreach ($hasil as $foto) {
     $fotoBaru[] = [
-        "src" => "../foto.php?id=" . $foto['id'],
-        "category" => $foto['kategori'],
-        "title" => $foto['judul'],
-    ];
+    "id" => $foto['id'],
+    "src" => "../foto.php?id=" . $foto['id'],
+    "category" => $foto['kategori'],
+    "title" => $foto['judul'],
+];
 }
 
 $gallery = array_merge($fotoBaru, $gallery);
@@ -716,6 +717,7 @@ $gallery = array_merge($fotoBaru, $gallery);
                 <button
                     type="button"
                     class="btn-pilih-desain"
+                    data-id="<?= isset($item['id']) ? (int) $item['id'] : '' ?>"
                     data-title="<?= htmlspecialchars($item['title'], ENT_QUOTES) ?>"
                     data-category="<?= htmlspecialchars($item['category'], ENT_QUOTES) ?>"
                     data-src="<?= htmlspecialchars($item['src'] ?? '../assets/images/gallery/' . $item['file'], ENT_QUOTES) ?>"
@@ -843,9 +845,11 @@ document.querySelectorAll(".btn-pilih-desain").forEach(button => {
         const judul = this.dataset.title;
         const kategori = this.dataset.category;
         const gambar = this.dataset.src;
+        const id = this.dataset.id;
 
         const params = new URLSearchParams({
             pilih_desain: "1",
+            desain_id: id,
             judul_desain: judul,
             kategori_desain: kategori,
             gambar_desain: gambar
