@@ -1,4 +1,7 @@
 <?php
+// Tahan output dulu, supaya baris kosong sebelum <?php di file halaman
+// tidak membuat session_start() dan header() error
+ob_start();
 // =====================================================
 // PINTU MASUK DI VERCEL
 // Semua alamat (/admin/login.php, /customer/booking.php, dst)
