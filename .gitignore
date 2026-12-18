@@ -1,7 +1,6 @@
 
-# File berisi password database, jangan di-upload ke GitHub
-config/database.php
-config/supabase_storage.php
+# Password & key sekarang diisi di Vercel (Environment Variables)
+.vercel
 
 .DS_Store
 
