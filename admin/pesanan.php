@@ -685,23 +685,38 @@ $pesanan = $stmt->fetchAll();
                     </form>
                 </td>
 
-               <!-- BUKTI PEMBAYARAN -->
+<!-- BUKTI PEMBAYARAN -->
 <td>
     <?php if (!empty($row['bukti_pembayaran'])): ?>
 
-        <a href="../<?= htmlspecialchars($row['bukti_pembayaran']) ?>"
-           target="_blank" class="bukti-link">
+        <?php
+        $urlBukti = getCustomDesignUrl($row['bukti_pembayaran']);
+        ?>
 
-            <img
-                src="../<?= htmlspecialchars($row['bukti_pembayaran']) ?>"
-                class="bukti-img"
-                alt="Bukti Pembayaran">
+        <?php if ($urlBukti): ?>
 
-            <br>Lihat Bukti
-        </a>
+            <a href="<?= htmlspecialchars($urlBukti, ENT_QUOTES, 'UTF-8') ?>"
+               target="_blank"
+               class="bukti-link">
+
+                <img
+                    src="<?= htmlspecialchars($urlBukti, ENT_QUOTES, 'UTF-8') ?>"
+                    class="bukti-img"
+                    alt="Bukti Pembayaran">
+
+                <br>Lihat Bukti
+            </a>
+
+        <?php else: ?>
+
+            <span style="color:#aaa;">Bukti gagal dimuat</span>
+
+        <?php endif; ?>
 
     <?php else: ?>
+
         <span style="color:#aaa;">Belum ada</span>
+
     <?php endif; ?>
 </td>
 

@@ -11,6 +11,7 @@ if (!isset($_SESSION['customer_id'])) {
 $nama = $_SESSION['customer_name'] ?? "Customer";
 // Menghubungkan database Supabase
 require_once __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/storage_helper.php';
 
 // Mengambil 3 review terbaru yang sudah disetujui
 $reviews = [];
@@ -59,117 +60,6 @@ require __DIR__ . '/../config/database.php';
 
     <style>
 
-/* CUSTOMER REVIEWS */
-.customer-reviews {
-    padding: 75px 7%;
-    text-align: center;
-}
-
-.review-subtitle {
-    color: #98717d;
-    margin-top: 10px;
-    margin-bottom: 35px;
-}
-
-
-.review-card {
-    background: rgba(255, 245, 248, 0.95);
-    border: 1px solid #f1d5de;
-    border-radius: 20px;
-    padding: 25px;
-    text-align: left;
-    box-shadow: 0 7px 22px rgba(158, 91, 108, 0.10);
-    transition: 0.3s;
-    flex: 0 1 350px;
-    max-width: 100%;
-    box-sizing: border-box;
-}
-
-.review-card:hover {
-    transform: translateY(-5px);
-    box-shadow: 0 12px 25px rgba(158, 91, 108, 0.16);
-}
-
-.review-stars {
-    color: #e5ad55;
-    font-size: 20px;
-    letter-spacing: 3px;
-    margin-bottom: 15px;
-}
-
-.review-customer {
-    color: #8e5267;
-    font-family: 'Playfair Display', serif;
-    font-size: 20px;
-    margin-bottom: 8px;
-}
-
-.review-service {
-    color: #a7838e;
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.review-comment {
-    color: #765c65;
-    font-size: 14px;
-    line-height: 1.8;
-    min-height: 75px;
-    overflow-wrap: anywhere;
-}
-
-.review-date {
-    color: #ad8c96;
-    font-size: 11px;
-    margin-top: 15px;
-}
-
-.review-photo {
-    width: 100%;
-    height: 180px;
-    object-fit: cover;
-    border-radius: 13px;
-    margin-top: 15px;
-}
-
-.review-empty {
-    color: #98717d;
-    padding: 30px;
-    background: #fff5f8;
-    border-radius: 15px;
-}
-
-.review-button {
-    display: inline-block;
-    margin-top: 35px;
-    padding: 13px 30px;
-    border-radius: 30px;
-    background: #c77d96;
-    color: white;
-    text-decoration: none;
-    font-size: 14px;
-    transition: 0.3s;
-}
-
-.review-button:hover {
-    background: #a85e79;
-}
-
-@media (max-width: 768px) {
-    .review-grid {
-        flex-direction: column;
-        align-items: center;
-    }
-
-    .review-card {
-        width: 100%;
-        max-width: 400px;
-    }
-
-    .customer-reviews {
-        padding: 50px 6%;
-    }
-}
 
 /* ==============================
    PROFILE & LOGOUT NAVBAR
@@ -258,33 +148,50 @@ require __DIR__ . '/../config/database.php';
     border: none;
     padding: 10px 24px;
 }
+
 /* CUSTOMER REVIEWS */
 .customer-reviews {
-    padding: 75px 7%;
+    padding: 60px 7%;
     text-align: center;
 }
 
 .review-subtitle {
     color: #98717d;
     margin-top: 10px;
-    margin-bottom: 35px;
+    margin-bottom: 25px;
 }
 
 .review-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 25px;
-    margin-top: 35px;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    align-items: stretch;
+    gap: 22px;
+    width: 100%;
+    margin: 30px auto;
 }
 
 .review-card {
+    flex: 0 1 320px;
+    width: 100%;
+    max-width: 320px;
+    padding: 20px;
     background: rgba(255, 245, 248, 0.95);
     border: 1px solid #f1d5de;
     border-radius: 20px;
-    padding: 25px;
+    box-sizing: border-box;
     text-align: left;
     box-shadow: 0 7px 22px rgba(158, 91, 108, 0.10);
     transition: 0.3s;
+}
+
+
+@media (max-width: 600px) {
+    .customer-reviews .review-grid .review-card {
+        flex: 0 1 100% !important;
+        width: 100% !important;
+        max-width: 380px !important;
+    }
 }
 
 .review-card:hover {
@@ -292,46 +199,13 @@ require __DIR__ . '/../config/database.php';
     box-shadow: 0 12px 25px rgba(158, 91, 108, 0.16);
 }
 
-.review-stars {
-    color: #e5ad55;
-    font-size: 20px;
-    letter-spacing: 3px;
-    margin-bottom: 15px;
-}
-
-.review-customer {
-    color: #8e5267;
-    font-family: 'Playfair Display', serif;
-    font-size: 20px;
-    margin-bottom: 8px;
-}
-
-.review-service {
-    color: #a7838e;
-    font-size: 12px;
-    margin-bottom: 12px;
-}
-
-.review-comment {
-    color: #765c65;
-    font-size: 14px;
-    line-height: 1.8;
-    min-height: 75px;
-    overflow-wrap: anywhere;
-}
-
-.review-date {
-    color: #ad8c96;
-    font-size: 11px;
-    margin-top: 15px;
-}
-
 .review-photo {
+    display: block;
     width: 100%;
-    height: 180px;
+    height: 150px;
     object-fit: cover;
     border-radius: 13px;
-    margin-top: 15px;
+    margin-top: 12px;
 }
 
 .review-empty {
@@ -343,7 +217,7 @@ require __DIR__ . '/../config/database.php';
 
 .review-button {
     display: inline-block;
-    margin-top: 35px;
+    margin-top: 30px;
     padding: 13px 30px;
     border-radius: 30px;
     background: #c77d96;
@@ -357,13 +231,14 @@ require __DIR__ . '/../config/database.php';
     background: #a85e79;
 }
 
-@media (max-width: 768px) {
-    .review-grid {
-        grid-template-columns: 1fr;
+@media (max-width: 600px) {
+    .review-card {
+        flex-basis: 100%;
+        max-width: 380px;
     }
 
     .customer-reviews {
-        padding: 50px 6%;
+        padding: 45px 6%;
     }
 }
 
@@ -679,15 +554,29 @@ require __DIR__ . '/../config/database.php';
                         ?>"
                     </p>
 
-                    <?php if (!empty($review['foto'])): ?>
+                   <?php if (!empty($review['foto'])): ?>
 
-                        <img
-                            src="../<?php echo htmlspecialchars($review['foto']); ?>"
-                            alt="Customer Review"
-                            class="review-photo"
-                        >
+    <?php
+    $fotoReview = $review['foto'];
 
-                    <?php endif; ?>
+    // Foto baru dari Supabase Storage
+    if (strpos($fotoReview, 'reviews/') === 0) {
+        $urlFotoReview = getCustomDesignUrl($fotoReview);
+    } else {
+        // Foto lama dari folder lokal
+        $urlFotoReview = '../' . $fotoReview;
+    }
+    ?>
+
+    <?php if (!empty($urlFotoReview)): ?>
+        <img
+            src="<?= htmlspecialchars($urlFotoReview, ENT_QUOTES, 'UTF-8') ?>"
+            alt="Customer Review"
+            class="review-photo"
+        >
+    <?php endif; ?>
+
+<?php endif; ?>
 
                     <p class="review-date">
                         <?php

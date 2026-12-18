@@ -3,7 +3,7 @@
 
 require_once __DIR__ . '/supabase_storage.php';
 
-function uploadCustomDesign($file)
+function uploadCustomDesign($file, $folder = 'requests')
 {
     // Memastikan file tersedia dan berhasil diunggah
     if (
@@ -36,7 +36,7 @@ function uploadCustomDesign($file)
     // Membuat nama file acak
     $extension = $allowedTypes[$mime];
     $fileName = bin2hex(random_bytes(16)) . '.' . $extension;
-    $filePath = 'requests/' . $fileName;
+   $filePath = trim($folder, '/') . '/' . $fileName;
 
     // Alamat upload Supabase Storage
     $url = SUPABASE_URL . '/storage/v1/object/'

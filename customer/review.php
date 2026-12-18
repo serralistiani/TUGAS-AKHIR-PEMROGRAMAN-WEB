@@ -8,6 +8,7 @@ if (!isset($_SESSION['customer_id'])) {
 }
 
 require __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/storage_helper.php';
 
 $customerId = (int) $_SESSION['customer_id'];
 $uploadDir = __DIR__ . '/../assets/images/reviews/';
@@ -113,13 +114,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_review'])) {
         $fileName = 'review_' . bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
         $destination = $uploadDir . $fileName;
 
-if (!move_uploaded_file($file['tmp_name'], $destination)) {
+try {
+    $fotoRelatif = uploadCustomDesign($file, 'reviews');
+} catch (Exception $e) {
+    error_log('Gagal upload foto review: ' . $e->getMessage());
+
     header("Location: review.php?pesan=foto_gagal");
     exit;
 }
-
-$fotoTersimpan = $destination;
-$fotoRelatif = $uploadPathForDatabase . $fileName;
     }
 
     try {
@@ -1318,11 +1320,25 @@ body {
                         <p class="review-comment"><?= nl2br(e($review['komentar'])) ?></p>
 
                         <?php if (!empty($review['foto'])): ?>
-                            <img class="review-photo"
-                                 src="../<?= e($review['foto']) ?>"
-                                 alt="Foto review pelanggan"
-                                 loading="lazy">
-                        <?php endif; ?>
+
+    <?php
+    $fotoReview = $review['foto'];
+
+    if (strpos($fotoReview, 'reviews/') === 0) {
+        $urlFotoReview = getCustomDesignUrl($fotoReview);
+    } else {
+        $urlFotoReview = '../' . $fotoReview;
+    }
+    ?>
+
+    <?php if (!empty($urlFotoReview)): ?>
+        <img class="review-photo"
+             src="<?= e($urlFotoReview) ?>"
+             alt="Foto review pelanggan"
+             loading="lazy">
+    <?php endif; ?>
+
+<?php endif; ?>
 
                         <div class="review-date">
                             <?= !empty($review['created_at']) ? e(date('d M Y', strtotime($review['created_at']))) : '' ?>
@@ -1414,11 +1430,45 @@ body {
                         <p class="review-comment"><?= nl2br(e($review['komentar'])) ?></p>
 
                         <?php if (!empty($review['foto'])): ?>
-                            <img class="review-photo"
-                                 src="../<?= e($review['foto']) ?>"
-                                 alt="Foto review kamu"
-                                 loading="lazy">
-                        <?php endif; ?>
+
+    <?php
+    $fotoReview = $review['foto'];
+
+    // Foto baru dari Supabase Storage
+    if (strpos($fotoReview, 'reviews/') === 0) {
+        $urlFotoReview = getCustomDesignUrl($fotoReview);
+        if (!$urlFotoReview) {
+        error_log("Gagal membuat URL foto review: " . $fotoReview);
+    }
+
+    } else {
+        // Foto lama dari folder lokal
+        $urlFotoReview = '../' . $fotoReview;
+    }
+
+    ?>
+
+  <?php if (!empty($review['foto'])): ?>
+
+    <?php
+    $fotoReview = $review['foto'];
+
+    if (strpos($fotoReview, 'reviews/') === 0) {
+        $urlFotoReview = getCustomDesignUrl($fotoReview);
+    } else {
+        $urlFotoReview = '../' . $fotoReview;
+    }
+    ?>
+
+    <?php if (!empty($urlFotoReview)): ?>
+        <img class="review-photo"
+             src="<?= e($urlFotoReview) ?>"
+             alt="Foto review pelanggan"
+             loading="lazy">
+    <?php endif; ?>
+
+<?php endif; ?>
+<?php endif; ?>
 
                         <span class="review-status"><?= e($review['status']) ?></span>
                         <div class="review-date">

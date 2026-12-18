@@ -9,6 +9,7 @@ if (!isset($_SESSION['customer_id'])) {
 }
 
 require __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/storage_helper.php';
 
 $pesanUpload = "";
 
@@ -975,12 +976,20 @@ if (
     $row['jenis_desain'] === 'Custom' &&
     !empty($row['foto_referensi'])
 ) {
-    $gambarLayanan = $row['foto_referensi'];
+    // Mengambil gambar custom dari Supabase Storage
+    $gambarLayanan = getCustomDesignUrl($row['foto_referensi']);
+
+    // Jika gagal mengambil gambar, gunakan gambar default
+    if (!$gambarLayanan) {
+        $gambarLayanan = '../assets/images/' .
+            ($daftarGambar[$row['layanan']] ?? '02-nail-art.jpg');
+    }
 
 } else {
     $gambarLayanan = '../assets/images/' .
         ($daftarGambar[$row['layanan']] ?? '02-nail-art.jpg');
 }
+
                 ?>
                 
 
