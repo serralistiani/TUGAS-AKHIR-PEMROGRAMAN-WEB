@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_review'])) {
     }
     
    
-    // Foto bersifat opsional. Jika diunggah, simpan ke assets/images/reviews/
+    // Foto bersifat opsional. Jika diunggah, simpan ke Supabase Storage (folder reviews)
     if (isset($_FILES['foto']) && $_FILES['foto']['error'] !== UPLOAD_ERR_NO_FILE) {
         $file = $_FILES['foto'];
 
@@ -105,14 +105,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['kirim_review'])) {
             header("Location: review.php?pesan=format_foto");
             exit;
         }
-
-        if (!is_dir($uploadDir) && !mkdir($uploadDir, 0755, true)) {
-            header("Location: review.php?pesan=folder_gagal");
-            exit;
-        }
-
-        $fileName = 'review_' . bin2hex(random_bytes(16)) . '.' . $allowedTypes[$mimeType];
-        $destination = $uploadDir . $fileName;
 
 try {
     $fotoRelatif = uploadCustomDesign($file, 'reviews');
