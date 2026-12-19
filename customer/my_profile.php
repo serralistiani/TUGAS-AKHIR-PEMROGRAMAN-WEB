@@ -8,6 +8,7 @@ if (!isset($_SESSION['customer_id'])) {
 }
 
 require __DIR__ . '/../config/database.php';
+require_once __DIR__ . '/../config/storage_helper.php';
 
 $id = $_SESSION['customer_id'];
 $pesan = "";
@@ -53,18 +54,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if (!isset($jenis[$mime])) {
                     $error = "Foto harus JPG, PNG, atau WEBP.";
                 } else {
-                    $folder = __DIR__ . '/../assets/images/profiles/';
-
-                    $namaFile = 'profile_' . $id . '_' .
-                        bin2hex(random_bytes(8)) . '.' . $jenis[$mime];
-
-                    if (!move_uploaded_file(
-                        $_FILES['foto_profil']['tmp_name'],
-                        $folder . $namaFile
-                    )) {
+                    // Simpan foto profil ke Supabase Storage (folder profiles)
+                    try {
+                        $foto = uploadCustomDesign($_FILES['foto_profil'], 'profiles');
+                    } catch (Exception $e) {
+                        error_log($e->getMessage());
                         $error = "Foto gagal disimpan.";
-                    } else {
-                        $foto = $namaFile;
                     }
                 }
             }
@@ -94,9 +89,16 @@ if (isset($_GET['sukses'])) {
     $pesan = "Profil berhasil diperbarui!";
 }
 
-$fotoProfil = !empty($customer['foto_profil'])
-    ? '../assets/images/profiles/' . rawurlencode($customer['foto_profil'])
-    : '';
+$fotoProfil = '';
+if (!empty($customer['foto_profil'])) {
+    if (strpos($customer['foto_profil'], '/') === false) {
+        // Foto lama yang dulu disimpan di folder assets/images/profiles
+        $fotoProfil = '../assets/images/profiles/' . rawurlencode($customer['foto_profil']);
+    } else {
+        // Foto baru di Supabase Storage
+        $fotoProfil = getCustomDesignUrl($customer['foto_profil']) ?: '';
+    }
+}
 ?>
 
 <!DOCTYPE html>

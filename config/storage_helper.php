@@ -82,6 +82,11 @@ function getCustomDesignUrl($filePath)
         return null;
     }
 
+    // Data lama yang dulu disimpan di folder assets/ (bukan di Supabase Storage)
+    if (strpos($filePath, 'assets/') === 0) {
+        return '../' . $filePath;
+    }
+
     $url = SUPABASE_URL . '/storage/v1/object/sign/'
          . SUPABASE_BUCKET . '/'
          . implode('/', array_map('rawurlencode', explode('/', $filePath)));

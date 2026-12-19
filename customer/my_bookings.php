@@ -73,17 +73,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         } else {
 
-            $folder = __DIR__ . '/../assets/images/payment_proofs/';
-
-            if (!is_dir($folder)) {
-                mkdir($folder, 0755, true);
+            // Simpan bukti pembayaran ke Supabase Storage (folder payment_proofs)
+            try {
+                $path = uploadCustomDesign($_FILES['bukti'], 'payment_proofs');
+            } catch (Exception $e) {
+                error_log($e->getMessage());
+                $path = null;
             }
 
-            $namaFile = bin2hex(random_bytes(16)) . '.' . $format[$mime];
-
-            if (move_uploaded_file($file, $folder . $namaFile)) {
-
-                $path = 'assets/images/payment_proofs/' . $namaFile;
+            if ($path) {
 
                 $stmt = $pdo->prepare("
                     UPDATE pesanan
